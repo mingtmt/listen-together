@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { useRoomStore } from '@/store/useRoomStore';
-import type { RoomData } from '@/types';
+import type { RoomData, VideoItem } from '@/types';
 
 const SOCKET_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
 export const socket: Socket = io(SOCKET_URL, { autoConnect: false });
@@ -31,8 +31,13 @@ export function useRoomSocket({ playerRef }: UseRoomSocketParams) {
       }
     };
 
+    const handlePlaylistUpdated = (playlist: VideoItem[]) => {
+      useRoomStore.setState({ playlist });
+    };
+
     socket.on('applyRoomState', handleRoomUpdate);
     socket.on('roomUpdated', handleRoomUpdate);
+    socket.on('playlistUpdated', handlePlaylistUpdated);
 
     socket.on('getSyncState', (requesterId: string) => {
       if (playerRef.current) {
@@ -72,6 +77,7 @@ export function useRoomSocket({ playerRef }: UseRoomSocketParams) {
     return () => {
       socket.off('applyRoomState');
       socket.off('roomUpdated');
+      socket.off('playlistUpdated', handlePlaylistUpdated);
       socket.off('getSyncState');
       socket.off('applySyncState');
     };

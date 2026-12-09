@@ -116,22 +116,14 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async handleClearPlaylist(@MessageBody() data: { roomId: string }) {
     const updatedRoom = await this.roomService.clearPlaylist(data.roomId);
 
-    this.server.to(data.roomId).emit('roomUpdated', {
-      playlist: updatedRoom.playlist,
-      currentIdx: updatedRoom.currentIdx,
-      isPlaying: updatedRoom.isPlaying,
-    });
+    this.server.to(data.roomId).emit('roomUpdated', updatedRoom);
   }
 
   @SubscribeMessage('removeVideo')
   async handleRemoveVideo(@MessageBody() data: { roomId: string; index: number }) {
     const updatedRoom = await this.roomService.removeVideo(data.roomId, data.index);
 
-    this.server.to(data.roomId).emit('roomUpdated', {
-      playlist: updatedRoom.playlist,
-      currentIdx: updatedRoom.currentIdx,
-      isPlaying: updatedRoom.isPlaying,
-    });
+    this.server.to(data.roomId).emit('roomUpdated', updatedRoom);
   }
 
   @SubscribeMessage('changeVideo')
