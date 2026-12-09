@@ -1,0 +1,76 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { useRoomExperience } from '@/core/hooks';
+import { subscribeBeat } from '@/core/beat/beatClock';
+import { useRoomStore } from '@/stores/useRoomStore';
+import type { ExperienceProps } from '../types';
+import { resolvePalette } from '../shared/color';
+import { isLowPower, useReducedMotion } from '../shared/hooks';
+import { BeatFxEngine } from './engine';
+
+/**
+ * JIZURA-style random beat effects overlay. Absolutely positioned over its
+ * parent, never intercepts pointer events. Effects are chosen on each beat with
+ * a seeded RNG (track + bar + beat); intensity follows `stage.fxIntensity`.
+ */
+export default function BeatFxLayer({
+  accent = '#f43f5e',
+  palette,
+  className = '',
+}: ExperienceProps) {
+  const { stage } = useRoomExperience();
+  const reduced = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
+  const engineRef = useRef<BeatFxEngine | null>(null);
+  const pal = useMemo(() => resolvePalette(accent, palette), [accent, palette]);
+
+  const optsRef = useRef({ palette: pal, intensity: stage.fxIntensity, reduced });
+
+  useEffect(() => {
+    const root = rootRef.current;
+    const canvas = canvasRef.current;
+    const filterEl = filterRef.current;
+    if (!root || !canvas || !filterEl) return;
+    const engine = new BeatFxEngine(
+      root,
+      canvas,
+      filterEl,
+      () => {
+        const s = useRoomStore.getState();
+        const item = s.playlist[s.currentIdx];
+        return { id: item?.id ?? '', title: item?.title ?? '' };
+      },
+      { ...optsRef.current, lowPower: isLowPower() }
+    );
+    engineRef.current = engine;
+    const off = subscribeBeat((snap) => engine.onBeat(snap));
+    return () => {
+      off();
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    optsRef.current = { palette: pal, intensity: stage.fxIntensity, reduced };
+    engineRef.current?.setOptions({ palette: pal, intensity: stage.fxIntensity, reduced });
+  }, [pal, stage.fxIntensity, reduced]);
+
+  return (
+    <div
+      ref={rootRef}
+      aria-hidden
+      data-beat-fx=''
+      className={`pointer-events-none absolute inset-0 z-30 overflow-hidden ${className}`}
+      style={{
+        transform:
+          'translate3d(var(--fx-shake-x,0px),var(--fx-shake-y,0px),0) scale(var(--fx-zoom,1))',
+        willChange: 'transform',
+      }}
+    >
+      <div ref={filterRef} className='absolute inset-0' />
+      <canvas ref={canvasRef} className='absolute inset-0 size-full' />
+    </div>
+  );
+}
