@@ -21,9 +21,9 @@ Spec: `docs/specs/cloudflare-frontend.md`. Branch: `build/cloudflare-frontend` (
   - Open the PR; after the user merges it, the `master` build checks AC-2.
   - Check (review): on the production URL, network requests go to Render (AC-3), deep links load (AC-4), and login, create room, add track and play/pause/seek sync work across two browsers (AC-5).
 
-- [ ] **4. Retire Vercel** (AC-7), after step 3 passes and the user disconnects the Vercel project
+- [x] **4. Retire Vercel** (AC-7), after step 3 passes and the user disconnects the Vercel project
   - Branch `chore/remove-vercel` from updated `master`. Files: delete `frontend/vercel.json`; drop remaining Vercel mentions in `README.md` and `AGENTS.md`.
-  - Check (build): `grep -ri vercel` over the repo, excluding lockfiles and `graphify-out/`, returns nothing; `pnpm build` passes.
+  - Check (build): `grep -ri vercel` over the repo, excluding `docs/`, lockfiles and `graphify-out/`, returns nothing; `pnpm build` passes.
   - Commit: `chore(frontend): remove vercel config`.
 
 ## Risks
