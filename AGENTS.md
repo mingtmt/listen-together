@@ -4,7 +4,7 @@ Web app where people join a room and listen to a shared YouTube playlist in sync
 Monorepo with two independent packages, each with its own `package.json` and lockfile:
 
 - `backend/`: NestJS 11 + Mongoose (MongoDB) + Socket.IO gateway.
-- `frontend/`: React 19 + Vite + TypeScript + Tailwind 4 + Zustand + TanStack Query + react-youtube + Three.js; switchable UI themes; deployed to Cloudflare Workers static assets via `wrangler.jsonc` (legacy Vercel setup in `vercel.json` is being retired).
+- `frontend/`: React 19 + Vite + TypeScript + Tailwind 4 + Zustand + TanStack Query + react-youtube + Three.js; switchable UI themes; deployed to Cloudflare Workers static assets via `wrangler.jsonc`.
 
 ## Commands
 

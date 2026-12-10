@@ -70,8 +70,6 @@ The frontend deploys as a Cloudflare Worker with static assets (`frontend/wrangl
 
 Pushes to `master` deploy to production (`workers.dev`); every other branch publishes a Worker Preview with its own preview URL. To test locally with Wrangler, run `pnpm build` then `npx wrangler dev` inside `frontend/`.
 
-The previous Vercel setup (`frontend/vercel.json`) is being retired and will be removed once the Cloudflare deployment is verified.
-
 To share a local setup through one Cloudflare quick tunnel: run the backend on port 3000, build the frontend with `VITE_BACKEND_URL=/`, run `pnpm preview` (it proxies `/socket.io` and `/rooms` to the backend), and point the tunnel at the preview port.
 
 ## Contributing
