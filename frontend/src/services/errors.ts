@@ -6,7 +6,9 @@ export type ServiceErrorCode =
   | 'LOCKED'
   | 'INVALID_URL'
   | 'DUPLICATE'
-  | 'NOT_FOUND';
+  | 'NOT_FOUND'
+  | 'INVALID_INPUT'
+  | 'NETWORK';
 
 /** Error thrown by services. `message` is Vietnamese and safe to show to users. */
 export class ServiceError extends Error {

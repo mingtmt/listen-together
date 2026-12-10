@@ -1,16 +1,8 @@
 import { roomApi } from '@/api/roomApi';
 import type { RoomData } from '@/types';
 import { nameKey } from '@/utils';
-import { readJson, writeJson } from './storage';
 
-const OWNERS_KEY = 'lt:roomOwners';
-
-const owners = () => readJson<Record<string, string>>(OWNERS_KEY, {});
-
-/**
- * Wraps the REST room API. The backend does not know room owners yet, so the
- * owner is tracked client-side in localStorage (roomId -> ownerName).
- */
+/** Wraps the REST room API. The backend records who created each room. */
 export const roomService = {
   /** Never throws on a malformed body; backend errors propagate. */
   async list(): Promise<RoomData[]> {
@@ -20,21 +12,12 @@ export const roomService = {
 
   get: (roomId: string) => roomApi.getRoomById(roomId),
 
-  /** Creates a room and records `ownerName` as its owner. */
-  async create(name: string, ownerName: string): Promise<RoomData> {
-    const room = await roomApi.createRoom({ name: name.trim() });
-    roomService.setOwner(room.roomId, ownerName);
-    return room;
-  },
+  /** Creates a room; the logged-in user (from the session) becomes its owner. */
+  create: (name: string): Promise<RoomData> =>
+    roomApi.createRoom({ name: name.trim() }),
 
-  getOwner: (roomId: string): string | null => owners()[roomId] ?? null,
-
-  setOwner(roomId: string, ownerName: string) {
-    writeJson(OWNERS_KEY, { ...owners(), [roomId]: ownerName });
-  },
-
-  isOwner(roomId: string, userName?: string | null) {
-    const owner = roomService.getOwner(roomId);
+  isOwner(room: Pick<RoomData, 'ownerName'> | undefined, userName?: string | null) {
+    const owner = room?.ownerName;
     return !!owner && !!userName && nameKey(owner) === nameKey(userName);
   },
 };

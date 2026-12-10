@@ -1,6 +1,5 @@
 import type { Playlist, PlaylistInput } from '@/types';
-import { ServiceError } from './errors';
-import { readJson, userKey, writeJson } from './storage';
+import axiosClient from '@/api/axiosClient';
 
 export interface PlaylistService {
   list(userName: string): Promise<Playlist[]>;
@@ -14,68 +13,28 @@ export interface PlaylistService {
     >
   ): Promise<Playlist>;
   remove(userName: string, id: string): Promise<void>;
-  /** Removes a deleted library track from every playlist. */
+  /** Playlists after a library track was deleted (the server drops it from all). */
   purgeTrack(userName: string, trackId: string): Promise<Playlist[]>;
 }
 
-const read = (userName: string) =>
-  readJson<Playlist[]>(userKey(userName, 'playlists'), []);
-const write = (userName: string, playlists: Playlist[]) =>
-  writeJson(userKey(userName, 'playlists'), playlists);
+const path = (id: string) => `/playlists/${encodeURIComponent(id)}`;
 
-const localPlaylistService: PlaylistService = {
-  async list(userName) {
-    return read(userName);
+/** REST implementation; the server knows the user from the session token. */
+const restPlaylistService: PlaylistService = {
+  list: () => axiosClient.get<Playlist[], Playlist[]>('/playlists'),
+
+  create: (_userName, input) =>
+    axiosClient.post<Playlist, Playlist>('/playlists', input),
+
+  update: (_userName, id, patch) =>
+    axiosClient.patch<Playlist, Playlist>(path(id), patch),
+
+  async remove(_userName, id) {
+    await axiosClient.delete(path(id));
   },
 
-  async create(userName, input) {
-    const now = new Date().toISOString();
-    const playlist: Playlist = {
-      id: crypto.randomUUID(),
-      name: input.name.trim() || 'Playlist mới',
-      description: input.description?.trim() || undefined,
-      cover: input.cover,
-      trackIds: [],
-      createdAt: now,
-      updatedAt: now,
-    };
-    write(userName, [playlist, ...read(userName)]);
-    return playlist;
-  },
-
-  async update(userName, id, patch) {
-    const playlists = read(userName);
-    const found = playlists.find((p) => p.id === id);
-    if (!found) throw new ServiceError('NOT_FOUND', 'Không tìm thấy playlist');
-    const updated: Playlist = {
-      ...found,
-      ...patch,
-      name: patch.name?.trim() || found.name,
-      updatedAt: new Date().toISOString(),
-    };
-    write(
-      userName,
-      playlists.map((p) => (p.id === id ? updated : p))
-    );
-    return updated;
-  },
-
-  async remove(userName, id) {
-    write(
-      userName,
-      read(userName).filter((p) => p.id !== id)
-    );
-  },
-
-  async purgeTrack(userName, trackId) {
-    const playlists = read(userName).map((p) =>
-      p.trackIds.includes(trackId)
-        ? { ...p, trackIds: p.trackIds.filter((t) => t !== trackId) }
-        : p
-    );
-    write(userName, playlists);
-    return playlists;
-  },
+  // Deleting a library track already removes it from playlists server-side.
+  purgeTrack: (userName) => restPlaylistService.list(userName),
 };
 
-export const playlistService: PlaylistService = localPlaylistService;
+export const playlistService: PlaylistService = restPlaylistService;

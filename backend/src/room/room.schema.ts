@@ -17,6 +17,14 @@ export class Room extends Document {
   @Prop({ required: true })
   name!: string;
 
+  /** Display name of the user who created the room; only they control playback. */
+  @Prop({ type: String, default: null })
+  ownerName!: string | null;
+
+  /** Lower-cased ownerName, for comparisons. */
+  @Prop({ type: String, default: null, index: true })
+  ownerKey!: string | null;
+
   @Prop({ type: [VideoItem], default: [] })
   playlist!: VideoItem[];
 

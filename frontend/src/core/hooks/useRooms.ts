@@ -17,7 +17,7 @@ export function useRooms() {
   const create = useMutation({
     mutationFn: (name: string) => {
       if (!userName) throw new Error('Bạn chưa đăng nhập');
-      return roomService.create(name, userName);
+      return roomService.create(name);
     },
     onSuccess: (room) => navigate(`/room/${room.roomId}`),
   });
@@ -42,7 +42,11 @@ export function useRooms() {
       const roomId = toCode(code);
       if (roomId) navigate(`/room/${roomId}`);
     },
-    /** True when the current user created this room (on this device). */
-    isMine: (roomId: string) => roomService.isOwner(roomId, userName),
+    /** True when the current user created this room. */
+    isMine: (roomId: string) =>
+      roomService.isOwner(
+        query.data?.find((r) => r.roomId === roomId),
+        userName
+      ),
   };
 }

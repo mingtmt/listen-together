@@ -1,8 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { RoomGateway } from './room/room.gateway';
 import { MongooseModule } from '@nestjs/mongoose';
 import { RoomModule } from './room/room.module';
+import { AuthModule } from './auth/auth.module';
+import { UserDataModule } from './user-data/user-data.module';
 
 @Module({
   imports: [
@@ -17,6 +18,8 @@ import { RoomModule } from './room/room.module';
       inject: [ConfigService],
     }),
     RoomModule,
+    AuthModule,
+    UserDataModule,
   ],
 })
 export class AppModule {}

@@ -1,6 +1,5 @@
 import type { LibraryTrack, TrackMetadata } from '@/types';
-import { ServiceError } from './errors';
-import { readJson, userKey, writeJson } from './storage';
+import axiosClient from '@/api/axiosClient';
 
 export interface NewTrack extends TrackMetadata {
   videoId: string;
@@ -9,7 +8,7 @@ export interface NewTrack extends TrackMetadata {
   thumbnail: string;
 }
 
-/** Async per-user interface; the localStorage version can be replaced by REST. */
+/** Per-user library, stored on the backend (MongoDB). */
 export interface LibraryService {
   list(userName: string): Promise<LibraryTrack[]>;
   /** Throws ServiceError DUPLICATE when the videoId already exists. */
@@ -22,58 +21,25 @@ export interface LibraryService {
   remove(userName: string, id: string): Promise<void>;
 }
 
-const read = (userName: string) =>
-  readJson<LibraryTrack[]>(userKey(userName, 'library'), []);
-const write = (userName: string, tracks: LibraryTrack[]) =>
-  writeJson(userKey(userName, 'library'), tracks);
+/**
+ * REST implementation. The server identifies the user from the session token,
+ * so `userName` is unused; it stays in the signature for the stores.
+ */
+const restLibraryService: LibraryService = {
+  list: () => axiosClient.get<LibraryTrack[], LibraryTrack[]>('/library'),
 
-const cleanTags = (tags: string[] = []) => [
-  ...new Set(tags.map((t) => t.trim()).filter(Boolean)),
-];
+  add: (_userName, input) =>
+    axiosClient.post<LibraryTrack, LibraryTrack>('/library', input),
 
-const localLibraryService: LibraryService = {
-  async list(userName) {
-    return read(userName);
-  },
+  update: (_userName, id, patch) =>
+    axiosClient.patch<LibraryTrack, LibraryTrack>(
+      `/library/${encodeURIComponent(id)}`,
+      patch
+    ),
 
-  async add(userName, input) {
-    const tracks = read(userName);
-    if (tracks.some((t) => t.videoId === input.videoId)) {
-      throw new ServiceError('DUPLICATE', 'Bài hát đã có trong thư viện');
-    }
-    const track: LibraryTrack = {
-      ...input,
-      id: crypto.randomUUID(),
-      tags: cleanTags(input.tags),
-      favorite: input.favorite ?? false,
-      addedAt: new Date().toISOString(),
-    };
-    write(userName, [track, ...tracks]);
-    return track;
-  },
-
-  async update(userName, id, patch) {
-    const tracks = read(userName);
-    const found = tracks.find((t) => t.id === id);
-    if (!found) throw new ServiceError('NOT_FOUND', 'Không tìm thấy bài hát');
-    const updated: LibraryTrack = {
-      ...found,
-      ...patch,
-      tags: patch.tags ? cleanTags(patch.tags) : found.tags,
-    };
-    write(
-      userName,
-      tracks.map((t) => (t.id === id ? updated : t))
-    );
-    return updated;
-  },
-
-  async remove(userName, id) {
-    write(
-      userName,
-      read(userName).filter((t) => t.id !== id)
-    );
+  async remove(_userName, id) {
+    await axiosClient.delete(`/library/${encodeURIComponent(id)}`);
   },
 };
 
-export const libraryService: LibraryService = localLibraryService;
+export const libraryService: LibraryService = restLibraryService;
