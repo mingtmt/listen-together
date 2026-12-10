@@ -21,6 +21,18 @@ How to verify this repo on a Windows machine. No keys, passwords or real data he
 - The first request right after a file in `dist/` is removed can return 500 until wrangler reloads.
 - Locally, a missing path returns `index.html` with 200 for any request. A deployed Worker does that only for navigation requests (see the smoke test section below).
 
+## Backend image without Docker
+
+- In a clean worktree, delete `backend/test` (the Dockerfile ignores it), then run `corepack pnpm@10 install --frozen-lockfile`, `pnpm build`, `pnpm prune --prod` with stdin from `/dev/null` and `CI` unset.
+- Use Node 22 as the image does: prepend `<fnm dir>/node-versions/v22*/installation` to `PATH` in Git Bash (`fnm exec` cannot start `corepack` on Windows).
+- Without MongoDB, `node dist/main` never listens. A dummy `MONGODB_URI=mongodb://127.0.0.1:1/none` still proves that production modules resolve; probe `/health` by mounting only the compiled `HealthController`.
+- `pnpm lint` runs `--fix` and rewrites some committed files, so lint in a worktree.
+
+## Keep-alive Worker
+
+- `npx wrangler dev --test-scheduled --port 8787`, then `curl "http://localhost:8787/__scheduled?cron=*/10+*+*+*+*"`. With the default config this sends one real `GET /health` to the Render backend.
+- Failure path: add `--var BACKEND_URL:http://127.0.0.1:1`.
+
 ## Browser
 
 - `playwright-cli -s=<name> open --headed <url>`, run from the temp folder so `.playwright-cli/` snapshots land there.
