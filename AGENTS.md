@@ -23,7 +23,7 @@ Package manager: pnpm. Run commands inside the package folder.
 | Deploy | — | `npx wrangler deploy` (`--dry-run` locally; `npx wrangler preview` for branch previews) | `npx wrangler deploy` (`--dry-run` locally) |
 
 Cloudflare Workers Builds (frontend): root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, Enable Preview Builds on, Preview command `npx wrangler preview` (default), production branch `master`, build variable `VITE_BACKEND_URL`.
-Cloudflare Workers Builds (keep-alive): root directory `keepalive`, build command none, deploy `npx wrangler deploy`, production branch `master`.
+Cloudflare Workers Builds (keep-alive, connected at the backend cutover): root directory `keepalive`, build command none, deploy `npx wrangler deploy`, Preview Builds off, production branch `master`.
 
 `backend/src/health/health.controller.spec.ts` is the first unit test (run `pnpm test` in `backend/`); `backend/test/app.e2e-spec.ts` is the NestJS starter test. Before reporting a change done, at least run `build` and `lint` in every package you touched.
 

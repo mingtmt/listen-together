@@ -10,10 +10,14 @@ export default {
     env: Env,
     _ctx: ExecutionContext,
   ): Promise<void> {
-    const url = `${env.BACKEND_URL.replace(/\/+$/, '')}/health`;
     const startedAt = Date.now();
+    let url = '<missing BACKEND_URL>';
 
     try {
+      if (!env.BACKEND_URL) {
+        throw new Error('BACKEND_URL is not configured');
+      }
+      url = `${env.BACKEND_URL.replace(/\/+$/, '')}/health`;
       const response = await fetch(url, {
         method: 'GET',
         signal: AbortSignal.timeout(TIMEOUT_MS),

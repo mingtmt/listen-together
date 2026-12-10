@@ -18,12 +18,11 @@ Prerequisite (done): Dat's `deploy/docker` branch (`deploy/backend.Dockerfile`) 
 
 - [ ] **3. Deploy the Docker service and verify** (AC-2, AC-3, AC-4), after the PR for steps 1-2 is merged
   - User, Render dashboard: new free web service, runtime Docker, branch `master`, Dockerfile path `deploy/backend.Dockerfile`, build context `backend`, health check `/health`, env `MONGODB_URI`; check Atlas network access first.
-  - User, Cloudflare dashboard: connect `keepalive/` to Workers Builds (root `keepalive`, deploy `npx wrangler deploy`, production branch `master`).
   - Check (review): Render build and deploy logs succeed with the health check passing; frontend run locally (`pnpm dev`) with `VITE_BACKEND_URL` = new URL: log in, create room, add track, play/pause/seek sync in two browsers, REST and `socket.io` go to the new host. Use `qa-` test data and delete it afterwards.
 
 - [ ] **4. Cutover** (AC-5, AC-6)
   - Branch `chore/backend-cutover` from updated `master`. Files: `keepalive/wrangler.jsonc` (`BACKEND_URL` = new URL), `README.md` and `AGENTS.md` (backend deployment: Render Docker service, `/health`, keep-alive), `docs/qa/playbook.md` (drop the cold-start workaround).
-  - User: set the frontend Worker build variable `VITE_BACKEND_URL` to the new URL, retry the `master` build, then delete the old Render service once AC-6 passes.
+  - User: set the frontend Worker build variable `VITE_BACKEND_URL` to the new URL, retry the `master` build, then after `BACKEND_URL` is switched to the new service, connect `keepalive/` to Workers Builds (root `keepalive`, build none, deploy `npx wrangler deploy`, Preview Builds off, production branch `master`) — done here rather than in step 3 because pinging the old service while the new one is tested can exceed Render's 750 free hours. Delete the old Render service once AC-6 passes.
   - Check (review): production bundle references only the new host; keep-alive logs show runs every 10 minutes with 200; after 30+ idle minutes `GET /rooms` answers in under 2 s.
   - Commit: `chore: point frontend and keep-alive at the docker backend`.
 

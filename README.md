@@ -70,18 +70,19 @@ The frontend deploys as a Cloudflare Worker with static assets (`frontend/wrangl
 
 Pushes to `master` deploy to production (`workers.dev`); every other branch publishes a Worker Preview with its own preview URL. To test locally with Wrangler, run `pnpm build` then `npx wrangler dev` inside `frontend/`.
 
+To share a local setup through one Cloudflare quick tunnel: run the backend on port 3000, build the frontend with `VITE_BACKEND_URL=/`, run `pnpm preview` (it proxies `/socket.io` and `/rooms` to the backend), and point the tunnel at the preview port.
+
 ### Keep-alive Worker
 
-`keepalive/` is a standalone Cloudflare Worker (`listen-together-keepalive`) with a cron trigger (`*/10 * * * *`) that fetches `<BACKEND_URL>/health` so the Render free backend stays awake. Connect it to Cloudflare Workers Builds with:
+`keepalive/` is a standalone Cloudflare Worker (`listen-together-keepalive`) with a cron trigger (`*/10 * * * *`) that fetches `<BACKEND_URL>/health` so the Render free backend stays awake. Connect it to Cloudflare Workers Builds at the backend cutover (once `BACKEND_URL` points to the new Render service) with:
 
 - **Root directory**: `keepalive`
 - **Build command**: _(none)_
 - **Deploy command**: `npx wrangler deploy`
+- **Enable Preview Builds**: off (`keepalive/wrangler.jsonc` has no `previews` block)
 - **Production branch**: `master`
 
 To test locally inside `keepalive/`: run `pnpm typecheck`, then `npx wrangler dev --test-scheduled` and trigger the cron with `curl "http://localhost:8787/__scheduled?cron=*/10+*+*+*+*"`.
-
-To share a local setup through one Cloudflare quick tunnel: run the backend on port 3000, build the frontend with `VITE_BACKEND_URL=/`, run `pnpm preview` (it proxies `/socket.io` and `/rooms` to the backend), and point the tunnel at the preview port.
 
 ## Contributing
 
