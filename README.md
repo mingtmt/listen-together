@@ -58,7 +58,19 @@ Open the URL Vite prints, log in with a name and passcode, create a room in Room
 
 ## Deployment
 
-The frontend is configured for Vercel (`frontend/vercel.json` rewrites every path to the SPA). Set `VITE_BACKEND_URL` to the deployed backend URL.
+The frontend deploys as a Cloudflare Worker with static assets (`frontend/wrangler.jsonc` serves `frontend/dist` with SPA fallback). Connect the repository to Cloudflare Workers Builds with:
+
+- **Root directory**: `frontend`
+- **Build command**: `pnpm build`
+- **Deploy command**: `npx wrangler deploy`
+- **Enable Preview Builds**: on
+- **Preview command**: `npx wrangler preview` (default)
+- **Production branch**: `master`
+- **Build variable**: `VITE_BACKEND_URL` set to the deployed backend URL
+
+Pushes to `master` deploy to production (`workers.dev`); every other branch publishes a Worker Preview with its own preview URL. To test locally with Wrangler, run `pnpm build` then `npx wrangler dev` inside `frontend/`.
+
+The previous Vercel setup (`frontend/vercel.json`) is being retired and will be removed once the Cloudflare deployment is verified.
 
 To share a local setup through one Cloudflare quick tunnel: run the backend on port 3000, build the frontend with `VITE_BACKEND_URL=/`, run `pnpm preview` (it proxies `/socket.io` and `/rooms` to the backend), and point the tunnel at the preview port.
 
