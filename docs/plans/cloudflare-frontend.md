@@ -7,7 +7,7 @@ Spec: `docs/specs/cloudflare-frontend.md`. Branch: `build/cloudflare-frontend` (
 - [x] **1. Wrangler config and local deploy check** (AC-1, AC-4 locally)
   - Files: `frontend/wrangler.jsonc` (new: name `listen-together`, assets dir `./dist`, SPA not-found handling, `workers_dev` on, `previews` block), `frontend/package.json` + `frontend/pnpm-lock.yaml` (pinned `wrangler` dev dependency), `.gitignore` (`.wrangler/`).
   - Prerequisite on this machine: pnpm (via Corepack) and `pnpm install` in `frontend/`.
-  - Check (build): `pnpm build`, `pnpm lint`, `npx wrangler deploy --dry-run` exit 0; `npx wrangler dev` serves `/` and a deep link such as `/room/test` with HTTP 200 (missing assets also return 200 `index.html`, same as the old `vercel.json` rewrite).
+  - Check (build): `pnpm build`, `pnpm lint`, `npx wrangler deploy --dry-run` exit 0; `npx wrangler dev` serves `/` and a deep link such as `/room/test` with HTTP 200 (locally; deployed Workers serve `index.html` only to navigation requests, see the spec edge cases).
   - Commit: `build(frontend): add wrangler config for cloudflare workers`.
 
 - [x] **2. Deployment docs** (part of scope)
