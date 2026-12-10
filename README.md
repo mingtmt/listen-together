@@ -72,6 +72,30 @@ Pushes to `master` deploy to production (`workers.dev`); every other branch publ
 
 To share a local setup through one Cloudflare quick tunnel: run the backend on port 3000, build the frontend with `VITE_BACKEND_URL=/`, run `pnpm preview` (it proxies `/socket.io` and `/rooms` to the backend), and point the tunnel at the preview port.
 
+### Keep-alive Worker
+
+`keepalive/` is a standalone Cloudflare Worker (`listen-together-keepalive`) with a cron trigger (`*/10 * * * *`) that fetches `<BACKEND_URL>/health` so the Render free backend stays awake. Connect it to Cloudflare Workers Builds at the backend cutover (once `BACKEND_URL` points to the new Render service) with:
+
+- **Root directory**: `keepalive`
+- **Build command**: _(none)_
+- **Deploy command**: `npx wrangler deploy`
+- **Enable Preview Builds**: off (`keepalive/wrangler.jsonc` has no `previews` block)
+- **Production branch**: `master`
+
+To test locally inside `keepalive/`: run `pnpm typecheck`, then `npx wrangler dev --test-scheduled` and trigger the cron with `curl "http://localhost:8787/__scheduled?cron=*/10+*+*+*+*"`.
+
+### Backend deploy (GitHub Actions)
+
+`.github/workflows/deploy-backend.yml` ("Deploy backend") deploys the backend to Render through the service's Deploy Hook, then polls the Render API until the deploy is `live` or has failed. The run turns green or red and its summary shows the deploy id, commit and duration. It runs on pushes to `master` that touch `backend/` or `deploy/backend.Dockerfile*`, and manually from **Actions → Deploy backend → Run workflow** by anyone with write access to this repository, without a Render account. Render always deploys the latest commit of `master`.
+
+Setup (once, by the Render service owner):
+
+1. Render service **Settings**: set **Auto-Deploy** to off (the workflow deploys instead, so each push deploys once) and copy the **Deploy Hook** URL.
+2. Render **Account Settings → API Keys**: create an API key (used only to read the deploy status).
+3. GitHub **Settings → Environments**: create the environment `render`, limit **Deployment branches** to `master`, and add the secrets `RENDER_DEPLOY_HOOK_URL` and `RENDER_API_KEY` there. Environment secrets are only given to jobs running on `master`, so a workflow on another branch cannot read them.
+
+Both values are secrets: the hook URL lets anyone deploy, and the API key grants access to the whole Render account. Regenerate them in Render if they leak. Until they are set, pushes to `master` skip the deploy with a notice.
+
 ## Contributing
 
 See [AGENTS.md](AGENTS.md) for commands, architecture and commit conventions.

@@ -1,0 +1,42 @@
+# Deploy the backend to Render and report whether the deploy went live.
+# Runs on pushes to master that touch the backend image, or manually from the
+# Actions tab (anyone with write access), so collaborators can deploy and see
+# the result without being invited to the Render workspace.
+# Needs the secrets RENDER_DEPLOY_HOOK_URL and RENDER_API_KEY (environment
+# "render"), and Auto-Deploy off in the Render service so each deploy runs once.
+name: Deploy backend
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - backend/**
+      - deploy/backend.Dockerfile
+      - deploy/backend.Dockerfile.dockerignore
+      - .github/workflows/deploy-backend.yml
+      - .github/scripts/render-deploy.sh
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Render
+    # The Render service always builds master, so only deploy from master.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    environment: render
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Deploy and wait until live
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: bash .github/scripts/render-deploy.sh
