@@ -19,9 +19,9 @@ Package manager: pnpm. Run commands inside the package folder.
 | Format | `pnpm format` | `pnpm format` |
 | Test | `pnpm test`, `pnpm test:e2e` | none |
 | Worker dev | — | `npx wrangler dev` (after `pnpm build`) |
-| Deploy | — | `npx wrangler deploy` (`--dry-run` locally; `npx wrangler versions upload` on non-production branches) |
+| Deploy | — | `npx wrangler deploy` (`--dry-run` locally; `npx wrangler preview` for branch previews) |
 
-Cloudflare Workers Builds: root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, non-production branches `npx wrangler versions upload`, production branch `master`, build variable `VITE_BACKEND_URL`.
+Cloudflare Workers Builds: root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, Enable Preview Builds on, Preview command `npx wrangler preview` (default), production branch `master`, build variable `VITE_BACKEND_URL`.
 
 There are no unit tests yet; `backend/test/app.e2e-spec.ts` is the NestJS starter test. Before reporting a change done, at least run `build` and `lint` in every package you touched.
 

@@ -5,9 +5,9 @@ Spec: `docs/specs/cloudflare-frontend.md`. Branch: `build/cloudflare-frontend` (
 ## Steps
 
 - [x] **1. Wrangler config and local deploy check** (AC-1, AC-4 locally)
-  - Files: `frontend/wrangler.jsonc` (new: name `listen-together`, assets dir `./dist`, SPA not-found handling, workers.dev and preview URLs on), `frontend/package.json` + `frontend/pnpm-lock.yaml` (pinned `wrangler` dev dependency), `.gitignore` (`.wrangler/`).
+  - Files: `frontend/wrangler.jsonc` (new: name `listen-together`, assets dir `./dist`, SPA not-found handling, `workers_dev` on, `previews` block), `frontend/package.json` + `frontend/pnpm-lock.yaml` (pinned `wrangler` dev dependency), `.gitignore` (`.wrangler/`).
   - Prerequisite on this machine: pnpm (via Corepack) and `pnpm install` in `frontend/`.
-  - Check (build): `pnpm build`, `pnpm lint`, `npx wrangler deploy --dry-run` exit 0; `npx wrangler dev` serves `/` and a deep link such as `/room/test` with HTTP 200, and a missing `/assets/nope.js` with 404.
+  - Check (build): `pnpm build`, `pnpm lint`, `npx wrangler deploy --dry-run` exit 0; `npx wrangler dev` serves `/` and a deep link such as `/room/test` with HTTP 200 (missing assets also return 200 `index.html`, same as the old `vercel.json` rewrite).
   - Commit: `build(frontend): add wrangler config for cloudflare workers`.
 
 - [x] **2. Deployment docs** (part of scope)
@@ -16,7 +16,7 @@ Spec: `docs/specs/cloudflare-frontend.md`. Branch: `build/cloudflare-frontend` (
   - Commit: `docs: document cloudflare workers deployment`.
 
 - [ ] **3. Connect Workers Builds and verify** (AC-2, AC-3, AC-5, AC-6)
-  - User, in the Cloudflare dashboard: create the Worker from the GitHub repo with root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, non-production branch deploy `npx wrangler versions upload`, production branch `master`, build variable `VITE_BACKEND_URL` = Render URL.
+  - User, in the Cloudflare dashboard: create the Worker from the GitHub repo with root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, Enable Preview Builds on, Preview command `npx wrangler preview` (default), production branch `master`, build variable `VITE_BACKEND_URL` = Render URL.
   - Push `build/cloudflare-frontend` first: its preview build checks AC-6 and the build settings before anything reaches production.
   - Open the PR; after the user merges it, the `master` build checks AC-2.
   - Check (review): on the production URL, network requests go to Render (AC-3), deep links load (AC-4), and login, create room, add track and play/pause/seek sync work across two browsers (AC-5).

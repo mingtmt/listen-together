@@ -63,11 +63,12 @@ The frontend deploys as a Cloudflare Worker with static assets (`frontend/wrangl
 - **Root directory**: `frontend`
 - **Build command**: `pnpm build`
 - **Deploy command**: `npx wrangler deploy`
-- **Non-production branch deploy command**: `npx wrangler versions upload`
+- **Enable Preview Builds**: on
+- **Preview command**: `npx wrangler preview` (default)
 - **Production branch**: `master`
 - **Build variable**: `VITE_BACKEND_URL` set to the deployed backend URL
 
-Pushes to `master` deploy to production (`workers.dev`); every other branch publishes a preview build with its own preview URL. To test locally with Wrangler, run `pnpm build` then `npx wrangler dev` inside `frontend/`.
+Pushes to `master` deploy to production (`workers.dev`); every other branch publishes a Worker Preview with its own preview URL. To test locally with Wrangler, run `pnpm build` then `npx wrangler dev` inside `frontend/`.
 
 The previous Vercel setup (`frontend/vercel.json`) is being retired and will be removed once the Cloudflare deployment is verified.
 
