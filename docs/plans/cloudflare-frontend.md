@@ -10,7 +10,7 @@ Spec: `docs/specs/cloudflare-frontend.md`. Branch: `build/cloudflare-frontend` (
   - Check (build): `pnpm build`, `pnpm lint`, `npx wrangler deploy --dry-run` exit 0; `npx wrangler dev` serves `/` and a deep link such as `/room/test` with HTTP 200, and a missing `/assets/nope.js` with 404.
   - Commit: `build(frontend): add wrangler config for cloudflare workers`.
 
-- [ ] **2. Deployment docs** (part of scope)
+- [x] **2. Deployment docs** (part of scope)
   - Files: `README.md` (Deployment: Cloudflare Workers Builds settings, preview builds, `VITE_BACKEND_URL` build variable; Vercel noted as being retired), `AGENTS.md` (deploy line, `wrangler` commands).
   - Check (build): the documented commands match `frontend/package.json` and `wrangler.jsonc`.
   - Commit: `docs: document cloudflare workers deployment`.
