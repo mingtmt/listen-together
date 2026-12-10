@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { themeList } from '@/themes';
+import { authService } from '@/services/authService';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { resolveThemeId, useThemeStore } from '@/stores/useThemeStore';
 
@@ -15,7 +16,15 @@ export function useTheme() {
   const setThemeInStore = useThemeStore((s) => s.setTheme);
 
   const setTheme = useCallback(
-    (id: string) => setThemeInStore(id, userName),
+    (id: string) => {
+      setThemeInStore(id, userName);
+      // Saved on the server too so the theme follows the user to other devices.
+      if (userName) {
+        authService.setTheme(id).catch((err) => {
+          console.warn('Could not save theme preference', err);
+        });
+      }
+    },
     [setThemeInStore, userName]
   );
 

@@ -18,6 +18,7 @@ export function useRoomSocket() {
     const handleRoomUpdate = (room: RoomData) => {
       useRoomStore.setState({
         roomName: room.name,
+        roomOwner: room.ownerName ?? null,
         playlist: room.playlist,
         currentIdx: room.currentIdx,
         isPlaying: room.isPlaying,

@@ -26,6 +26,8 @@ export interface RoomData {
   isPlaying: boolean;
   loopMode: LoopMode;
   isShuffle: boolean;
+  /** Name of the user who created the room (only they control playback). */
+  ownerName?: string | null;
   createdAt: string;
 }
 
@@ -35,6 +37,12 @@ export interface User {
   /** Display name, exactly as typed on first registration. */
   name: string;
   createdAt: string;
+  /** Saved on the server, follows the user across devices. */
+  preferences?: UserPreferences;
+}
+
+export interface UserPreferences {
+  themeId?: string;
 }
 
 /* ---------- Library ---------- */

@@ -3,12 +3,13 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { Room, VideoItem } from './room.schema';
 import { generateShortId } from '../utils/string.util';
+import type { UserDocument } from '../auth/user.schema';
 
 @Injectable()
 export class RoomService {
   constructor(@InjectModel(Room.name) private roomModel: Model<Room>) {}
 
-  async createRoom(name: string): Promise<Room> {
+  async createRoom(name: string, owner: UserDocument): Promise<Room> {
     let roomId = '';
     let isUnique = false;
 
@@ -22,6 +23,8 @@ export class RoomService {
     const newRoom = new this.roomModel({
       roomId,
       name,
+      ownerName: owner.name,
+      ownerKey: owner.nameKey,
       playlist: [],
     });
 

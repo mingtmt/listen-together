@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { socket } from '@/core/socket';
 import { addTracks, playTracks } from '@/core/player/actions';
 import { useCanControl, useIsOwner } from '@/core/player/permissions';
-import { roomService } from '@/services/roomService';
 import { useLibraryStore } from '@/stores/useLibraryStore';
 import { usePlaylistStore } from '@/stores/usePlaylistStore';
 import { useRoomStore } from '@/stores/useRoomStore';
@@ -19,7 +18,8 @@ export function useRoom(rawRoomId: string | undefined) {
 
   useEffect(() => {
     if (!roomId) return;
-    useRoomStore.getState().enterRoom(roomId, roomService.getOwner(roomId));
+    // The owner arrives with the room state from the server (applyRoomState).
+    useRoomStore.getState().enterRoom(roomId, null);
 
     const onConnect = () => {
       socket.emit('joinRoom', roomId);

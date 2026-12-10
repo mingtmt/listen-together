@@ -2213,3 +2213,37 @@
     }
   }
 }
+
+/* ================================================================ */
+/* scrollbars: square pixel bevel (Firefox falls back to colors)     */
+/* ================================================================ */
+[data-theme='soulquest'] {
+  color-scheme: dark;
+
+  & ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  & ::-webkit-scrollbar-track {
+    background: var(--sq-panel);
+    box-shadow: inset 2px 0 0 var(--sq-violet-dim);
+  }
+  & ::-webkit-scrollbar-thumb {
+    background: var(--sq-violet);
+    border-radius: 0;
+    box-shadow:
+      inset 2px 2px 0 var(--sq-violet-hi),
+      inset -2px -2px 0 var(--sq-violet-lo);
+  }
+  & ::-webkit-scrollbar-thumb:hover {
+    background: var(--sq-violet-hi);
+  }
+  & ::-webkit-scrollbar-corner {
+    background: var(--sq-panel);
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  [data-theme='soulquest'] {
+    scrollbar-color: var(--sq-violet) var(--sq-panel);
+  }
+}

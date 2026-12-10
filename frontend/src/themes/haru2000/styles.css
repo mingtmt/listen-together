@@ -1606,8 +1606,6 @@
     padding: 2px;
     overflow-y: auto;
     list-style: none;
-    scrollbar-width: thin;
-    scrollbar-color: var(--h-peri) transparent;
   }
   .h-queue-item {
     display: flex;
@@ -1760,8 +1758,6 @@
     max-height: 18rem;
     padding: 2px;
     overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--h-peri) transparent;
   }
   .h-row {
     display: grid;
@@ -2546,8 +2542,6 @@
       max-height: calc(100dvh - var(--h-task-full) - 40px);
       padding: 2px 4px 8px 2px;
       overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--h-peri) transparent;
     }
     .h-minidock {
       display: none;
@@ -2668,4 +2662,45 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* ------------------------------------------------------- scrollbars */
+/* Chromium/Safari get the full pastel pill; Firefox only supports colors. */
+[data-theme='haru2000'] {
+  & ::-webkit-scrollbar {
+    width: 14px;
+    height: 14px;
+  }
+  & ::-webkit-scrollbar-track {
+    background: var(--h-lav-100);
+    border-left: 1px solid var(--h-line);
+  }
+  & ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, var(--h-peri), var(--h-pink));
+    border: 3px solid var(--h-lav-100);
+    border-radius: 999px;
+  }
+  & ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, var(--h-peri-2), var(--h-pink-2));
+  }
+  & ::-webkit-scrollbar-corner {
+    background: var(--h-lav-100);
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  [data-theme='haru2000'] {
+    scrollbar-color: var(--h-peri) var(--h-lav-100);
+  }
+}
+/* inner scroll panels use a slimmer pill on a see-through track */
+[data-theme='haru2000'] :is(.h-queue, .h-rows--scroll, .h-dock)::-webkit-scrollbar {
+  width: 10px;
+}
+[data-theme='haru2000'] :is(.h-queue, .h-rows--scroll, .h-dock)::-webkit-scrollbar-track {
+  background: transparent;
+  border-left: 0;
+}
+[data-theme='haru2000'] :is(.h-queue, .h-rows--scroll, .h-dock)::-webkit-scrollbar-thumb {
+  border-color: transparent;
+  background-clip: padding-box;
 }
