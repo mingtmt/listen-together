@@ -4,7 +4,7 @@ Spec: `docs/specs/cloudflare-frontend.md`. Branch: `build/cloudflare-frontend` (
 
 ## Steps
 
-- [ ] **1. Wrangler config and local deploy check** (AC-1, AC-4 locally)
+- [x] **1. Wrangler config and local deploy check** (AC-1, AC-4 locally)
   - Files: `frontend/wrangler.jsonc` (new: name `listen-together`, assets dir `./dist`, SPA not-found handling, workers.dev and preview URLs on), `frontend/package.json` + `frontend/pnpm-lock.yaml` (pinned `wrangler` dev dependency), `.gitignore` (`.wrangler/`).
   - Prerequisite on this machine: pnpm (via Corepack) and `pnpm install` in `frontend/`.
   - Check (build): `pnpm build`, `pnpm lint`, `npx wrangler deploy --dry-run` exit 0; `npx wrangler dev` serves `/` and a deep link such as `/room/test` with HTTP 200, and a missing `/assets/nope.js` with 404.

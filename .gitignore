@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env
 .DS_Store
+.wrangler/
 
 # graphify knowledge graph (regenerate with /graphify; contains machine-specific paths)
 graphify-out/
