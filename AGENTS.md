@@ -40,12 +40,36 @@ There are no unit tests yet; `backend/test/app.e2e-spec.ts` is the NestJS starte
 - When you add or rename a socket event, change `room.gateway.ts`, `core/player/useRoomSocket.ts` and `core/player/actions.ts` together.
 - UI text is Vietnamese.
 
-## Workflow
+## Workflow rules
 
-- Talk to the user in Vietnamese. Write code, comments, commits, branch names and repo documents in English.
-- Default branch is `master`. Build each feature or fix on its own branch: `<type>/<short-kebab-description>`, e.g. `fix/seek-sync`.
-- Commits follow Conventional Commits: `<type>(<optional scope>): <imperative summary>`, lowercase, no trailing period, at most 72 characters. Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`. Scopes: `backend`, `frontend`.
-- Merge into `master` through a pull request, only after the user approves. Ask before pushing.
+### Language
+
+- Write everything that goes into the repo in English: code, identifiers, comments, commit messages, branch names, PR titles and descriptions, and all documents (`README.md`, this file, `docs/`, READMEs inside `src/`).
+- Only user-facing UI text is Vietnamese.
+
+### Branches
+
+- Never commit to `master` directly. Before changing any file, check the current branch; if it is `master`, fetch and update it (`git fetch origin` then `git merge --ff-only origin/master`), then create a new branch from it.
+- Use one branch per task. Do not mix unrelated changes on the same branch.
+- Name branches `<type>/<short-kebab-description>`: lowercase, words joined with hyphens, at most about 5 words. Examples: `feat/room-chat`, `fix/seek-sync`, `docs/agent-setup`, `refactor/player-actions`.
+- Types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`.
+
+### Commits
+
+- Follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(<optional scope>): <imperative summary>`.
+- Summary: imperative mood, lowercase, no trailing period, at most 72 characters.
+- Use the same types as branches. Scopes: `backend`, `frontend`, or a smaller area such as `themes`, `player` or `room`.
+- Examples: `feat(frontend): add room chat panel`, `fix(backend): broadcast state after clear playlist`, `docs: add agent instructions`.
+- Make each commit one logical change. Add a body when the reason is not obvious, explaining why rather than what.
+- Older commits on `master` predate this convention; follow it for all new work.
+
+### Pull requests
+
+- Merge into `master` only through a pull request, and only after the user approves.
+- Ask before pushing. PR title follows the commit convention.
+
+### Other
+
 - Specs, plans and review reports go in `docs/`.
 - Follow each package's Prettier config (`.prettierrc`).
 
