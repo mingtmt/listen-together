@@ -6,7 +6,7 @@ Prerequisite (done): Dat's `deploy/docker` branch (`deploy/backend.Dockerfile`) 
 
 ## Steps
 
-- [ ] **1. Health endpoint** (AC-1)
+- [x] **1. Health endpoint** (AC-1)
   - Files: `backend/src/health/health.controller.ts` (new, no injected services), `backend/src/app.module.ts` (register it), `backend/src/health/health.controller.spec.ts` (new unit test).
   - Check (build): `pnpm build`, `pnpm lint`, `pnpm test` in `backend/`; local `pnpm start:dev` answers `GET /health` with 200 `{"status":"ok"}`.
   - Commit: `feat(backend): add health endpoint`.
