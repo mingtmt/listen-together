@@ -84,11 +84,17 @@ To share a local setup through one Cloudflare quick tunnel: run the backend on p
 
 To test locally inside `keepalive/`: run `pnpm typecheck`, then `npx wrangler dev --test-scheduled` and trigger the cron with `curl "http://localhost:8787/__scheduled?cron=*/10+*+*+*+*"`.
 
-### Manual backend deploy
+### Backend deploy (GitHub Actions)
 
-`.github/workflows/deploy-backend.yml` ("Deploy backend") triggers a Render deploy of the backend through its Deploy Hook. Anyone with write access to this repository can run it from **Actions → Deploy backend → Run workflow**, without a Render account. Render deploys the latest commit of the service's branch (`master`).
+`.github/workflows/deploy-backend.yml` ("Deploy backend") deploys the backend to Render through the service's Deploy Hook, then polls the Render API until the deploy is `live` or has failed. The run turns green or red and its summary shows the deploy id, commit and duration. It runs on pushes to `master` that touch `backend/` or `deploy/backend.Dockerfile*`, and manually from **Actions → Deploy backend → Run workflow** by anyone with write access to this repository, without a Render account. Render always deploys the latest commit of `master`.
 
-Setup (once, by the Render service owner): copy the Deploy Hook URL from the Render service's **Settings → Deploy Hook** and save it as the repository secret `RENDER_DEPLOY_HOOK_URL` (**Settings → Secrets and variables → Actions**). The URL is a secret: anyone who has it can trigger deploys; regenerate it in Render if it leaks.
+Setup (once, by the Render service owner):
+
+1. Render service **Settings**: set **Auto-Deploy** to off (the workflow deploys instead, so each push deploys once) and copy the **Deploy Hook** URL.
+2. Render **Account Settings → API Keys**: create an API key (used only to read the deploy status).
+3. GitHub **Settings → Environments**: create the environment `render`, limit **Deployment branches** to `master`, and add the secrets `RENDER_DEPLOY_HOOK_URL` and `RENDER_API_KEY` there. Environment secrets are only given to jobs running on `master`, so a workflow on another branch cannot read them.
+
+Both values are secrets: the hook URL lets anyone deploy, and the API key grants access to the whole Render account. Regenerate them in Render if they leak. Until they are set, pushes to `master` skip the deploy with a notice.
 
 ## Contributing
 

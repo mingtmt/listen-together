@@ -17,7 +17,8 @@ Prerequisite (done): Dat's `deploy/docker` branch (`deploy/backend.Dockerfile`) 
   - Commit: `build: add keep-alive worker for the render backend`.
 
 - [ ] **3. Deploy the Docker service and verify** (AC-2, AC-3, AC-4), after the PR for steps 1-2 is merged
-  - User, Render dashboard: new free web service, runtime Docker, branch `master`, Dockerfile path `deploy/backend.Dockerfile`, build context `backend`, health check `/health`, env `MONGODB_URI`; check Atlas network access first.
+  - User, Render dashboard: new free web service, runtime Docker, branch `master`, Dockerfile path `deploy/backend.Dockerfile`, build context `backend`, health check `/health`, env `MONGODB_URI`, Auto-Deploy off; check Atlas network access first.
+  - User, deploy workflow: create a Render API key; in GitHub create the environment `render` (deployment branches: `master`) with secrets `RENDER_DEPLOY_HOOK_URL` (service Deploy Hook) and `RENDER_API_KEY`; run **Actions → Deploy backend** and check it ends green with status `live`.
   - Check (review): Render build and deploy logs succeed with the health check passing; frontend run locally (`pnpm dev`) with `VITE_BACKEND_URL` = new URL: log in, create room, add track, play/pause/seek sync in two browsers, REST and `socket.io` go to the new host. Use `qa-` test data and delete it afterwards.
 
 - [ ] **4. Cutover** (AC-5, AC-6)

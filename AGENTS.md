@@ -24,7 +24,7 @@ Package manager: pnpm. Run commands inside the package folder.
 
 Cloudflare Workers Builds (frontend): root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, Enable Preview Builds on, Preview command `npx wrangler preview` (default), production branch `master`, build variable `VITE_BACKEND_URL`.
 Cloudflare Workers Builds (keep-alive, connected at the backend cutover): root directory `keepalive`, build command none, deploy `npx wrangler deploy`, Preview Builds off, production branch `master`.
-Manual backend deploy: GitHub Actions workflow `.github/workflows/deploy-backend.yml` (`workflow_dispatch`) POSTs the Render Deploy Hook from repo secret `RENDER_DEPLOY_HOOK_URL`; collaborators with write access run it from the Actions tab.
+Backend deploy: GitHub Actions workflow `.github/workflows/deploy-backend.yml` (push to `master` touching the backend image, or manual run) calls the Render Deploy Hook and polls the Render API until the deploy is live or failed (`.github/scripts/render-deploy.sh`). Secrets `RENDER_DEPLOY_HOOK_URL` and `RENDER_API_KEY` live in the GitHub environment `render` (branch `master` only); Render Auto-Deploy is off.
 
 `backend/src/health/health.controller.spec.ts` is the first unit test (run `pnpm test` in `backend/`); `backend/test/app.e2e-spec.ts` is the NestJS starter test. Before reporting a change done, at least run `build` and `lint` in every package you touched.
 
