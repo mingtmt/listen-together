@@ -11,7 +11,7 @@ Prerequisite (done): Dat's `deploy/docker` branch (`deploy/backend.Dockerfile`) 
   - Check (build): `pnpm build`, `pnpm lint`, `pnpm test` in `backend/`; local `pnpm start:dev` answers `GET /health` with 200 `{"status":"ok"}`.
   - Commit: `feat(backend): add health endpoint`.
 
-- [ ] **2. Keep-alive Worker** (AC-5 setup)
+- [x] **2. Keep-alive Worker** (AC-5 setup)
   - Files: `keepalive/` (new package: `package.json` with pinned `wrangler` and `packageManager`, lockfile, `pnpm-workspace.yaml` `allowBuilds`, `tsconfig.json`, `wrangler.jsonc` with name `listen-together-keepalive`, cron `*/10 * * * *`, `vars.BACKEND_URL` = the current Render URL for now, `src/index.ts` with a `scheduled` handler that fetches `<BACKEND_URL>/health` and logs the status); `README.md` and `AGENTS.md` (keep-alive commands and Workers Builds settings: root `keepalive`, build none, deploy `npx wrangler deploy`).
   - Check (build): typecheck passes; `npx wrangler dev --test-scheduled` then `curl "http://localhost:8787/__scheduled?cron=*/10+*+*+*+*"` logs one fetch to `/health`; `npx wrangler deploy --dry-run` exits 0.
   - Commit: `build: add keep-alive worker for the render backend`.

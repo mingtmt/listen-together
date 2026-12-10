@@ -1,0 +1,15 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "listen-together-keepalive",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "triggers": {
+    "crons": ["*/10 * * * *"]
+  },
+  "vars": {
+    "BACKEND_URL": "https://listen-together-m69p.onrender.com"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

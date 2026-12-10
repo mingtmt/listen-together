@@ -1,27 +1,29 @@
 # Listen Together
 
 Web app where people join a room and listen to a shared YouTube playlist in sync.
-Monorepo with two independent packages, each with its own `package.json` and lockfile:
+Monorepo with three independent packages, each with its own `package.json` and lockfile:
 
 - `backend/`: NestJS 11 + Mongoose (MongoDB) + Socket.IO gateway.
 - `frontend/`: React 19 + Vite + TypeScript + Tailwind 4 + Zustand + TanStack Query + react-youtube + Three.js; switchable UI themes; deployed to Cloudflare Workers static assets via `wrangler.jsonc`.
+- `keepalive/`: standalone Cloudflare Worker (`listen-together-keepalive`) with a `*/10 * * * *` cron trigger that pings `<BACKEND_URL>/health` to keep the Render free backend awake.
 
 ## Commands
 
 Package manager: pnpm. Run commands inside the package folder.
 
-| | backend | frontend |
-|---|---|---|
-| Install | `pnpm install` | `pnpm install` |
-| Dev | `pnpm start:dev` (port 3000) | `pnpm dev` |
-| Build | `pnpm build` | `pnpm build` (`tsc -b` + Vite) |
-| Lint | `pnpm lint` (runs `--fix`) | `pnpm lint` |
-| Format | `pnpm format` | `pnpm format` |
-| Test | `pnpm test`, `pnpm test:e2e` | none |
-| Worker dev | — | `npx wrangler dev` (after `pnpm build`) |
-| Deploy | — | `npx wrangler deploy` (`--dry-run` locally; `npx wrangler preview` for branch previews) |
+| | backend | frontend | keepalive |
+|---|---|---|---|
+| Install | `pnpm install` | `pnpm install` | `pnpm install` |
+| Dev | `pnpm start:dev` (port 3000) | `pnpm dev` | — |
+| Build / Typecheck | `pnpm build` | `pnpm build` (`tsc -b` + Vite) | `pnpm typecheck` |
+| Lint | `pnpm lint` (runs `--fix`) | `pnpm lint` | — |
+| Format | `pnpm format` | `pnpm format` | — |
+| Test | `pnpm test`, `pnpm test:e2e` | none | — |
+| Worker dev | — | `npx wrangler dev` (after `pnpm build`) | `npx wrangler dev --test-scheduled` |
+| Deploy | — | `npx wrangler deploy` (`--dry-run` locally; `npx wrangler preview` for branch previews) | `npx wrangler deploy` (`--dry-run` locally) |
 
-Cloudflare Workers Builds: root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, Enable Preview Builds on, Preview command `npx wrangler preview` (default), production branch `master`, build variable `VITE_BACKEND_URL`.
+Cloudflare Workers Builds (frontend): root directory `frontend`, build `pnpm build`, deploy `npx wrangler deploy`, Enable Preview Builds on, Preview command `npx wrangler preview` (default), production branch `master`, build variable `VITE_BACKEND_URL`.
+Cloudflare Workers Builds (keep-alive): root directory `keepalive`, build command none, deploy `npx wrangler deploy`, production branch `master`.
 
 There are no unit tests yet; `backend/test/app.e2e-spec.ts` is the NestJS starter test. Before reporting a change done, at least run `build` and `lint` in every package you touched.
 
