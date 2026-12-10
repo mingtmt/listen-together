@@ -1,5 +1,6 @@
 import { meta as haru2000 } from './haru2000/meta';
 import { meta as soulquest } from './soulquest/meta';
+import { meta as suongsom } from './suongsom/meta';
 import { meta as vinylnoir } from './vinylnoir/meta';
 import type { ThemeDefinition, ThemeMeta } from './types';
 
@@ -13,6 +14,7 @@ const entries: ThemeEntry[] = [
   { meta: haru2000, load: () => import('./haru2000') },
   { meta: soulquest, load: () => import('./soulquest') },
   { meta: vinylnoir, load: () => import('./vinylnoir') },
+  { meta: suongsom, load: () => import('./suongsom') },
 ];
 
 export const themeList: ThemeMeta[] = entries.map((e) => e.meta);
