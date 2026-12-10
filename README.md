@@ -84,6 +84,12 @@ To share a local setup through one Cloudflare quick tunnel: run the backend on p
 
 To test locally inside `keepalive/`: run `pnpm typecheck`, then `npx wrangler dev --test-scheduled` and trigger the cron with `curl "http://localhost:8787/__scheduled?cron=*/10+*+*+*+*"`.
 
+### Manual backend deploy
+
+`.github/workflows/deploy-backend.yml` ("Deploy backend") triggers a Render deploy of the backend through its Deploy Hook. Anyone with write access to this repository can run it from **Actions → Deploy backend → Run workflow**, without a Render account. Render deploys the latest commit of the service's branch (`master`).
+
+Setup (once, by the Render service owner): copy the Deploy Hook URL from the Render service's **Settings → Deploy Hook** and save it as the repository secret `RENDER_DEPLOY_HOOK_URL` (**Settings → Secrets and variables → Actions**). The URL is a secret: anyone who has it can trigger deploys; regenerate it in Render if it leaks.
+
 ## Contributing
 
 See [AGENTS.md](AGENTS.md) for commands, architecture and commit conventions.
