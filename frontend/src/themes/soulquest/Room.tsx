@@ -2,7 +2,6 @@ import { Suspense, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   trackTitle,
-  useBeat,
   useLibrary,
   usePlayerControls,
   usePlaylists,
@@ -10,11 +9,14 @@ import {
 } from '@/core/hooks';
 import { BeatFxLayer, ChillView, StageView } from '@/experiences';
 import type { RoomMode } from '@/types';
+import { AudioUnlock } from './AudioUnlock';
+import { BpmControl } from './BpmControl';
 import { Dialogue, Loading, Say } from './Dialogue';
 import { Sprite } from './Pixel';
 import { Stage } from './Scene';
+import { SoundForge } from './SoundForge';
 import { Badge, Field, SongCard } from './ui';
-import { btnGhostSm, btnIcon, btnSm, input } from './cls';
+import { btnGhostSm, btnIcon, btnSm } from './cls';
 
 const ACCENT = '#7c4dff';
 const PALETTE = ['#7c4dff', '#a98bff', '#f4f0ff', '#ff3b5c'];
@@ -30,7 +32,11 @@ function PartyHearts({ count }: { count: number | null }) {
   if (!count) return null;
   const shown = Math.min(count, 10);
   return (
-    <div className='sq-party' role='img' aria-label={`${count} người trong phòng`}>
+    <div
+      className='sq-party'
+      role='img'
+      aria-label={`${count} người trong phòng`}
+    >
       <span className='sq-party__cap'>PARTY</span>
       {Array.from({ length: shown }, (_, i) => (
         <Sprite
@@ -41,7 +47,9 @@ function PartyHearts({ count }: { count: number | null }) {
           style={{ animationDelay: `${i * 120}ms` }}
         />
       ))}
-      {count > shown && <span className='sq-party__more'>+{count - shown}</span>}
+      {count > shown && (
+        <span className='sq-party__more'>+{count - shown}</span>
+      )}
     </div>
   );
 }
@@ -52,9 +60,9 @@ export default function Room() {
   const player = usePlayerControls();
   const { tracks } = useLibrary();
   const { playlists } = usePlaylists();
-  const beat = useBeat();
   const [loading, setLoading] = useState(false);
   const [showFx, setShowFx] = useState(false);
+  const [showEq, setShowEq] = useState(false);
   const [copied, setCopied] = useState<'code' | 'link' | null>(null);
 
   const copy = (text: string, kind: 'code' | 'link') => {
@@ -66,11 +74,17 @@ export default function Room() {
 
   return (
     <div className='sq-stack'>
+      <AudioUnlock />
+
       {/* ---------- header ---------- */}
       <section className='sq-box sq-box--hi sq-panel sq-roomhead'>
         <div className='min-w-0'>
           <p className='sq-eyebrow'>
-            <Sprite name='heart' px={2} className='sq-heart-color mr-2 inline-block' />
+            <Sprite
+              name='heart'
+              px={2}
+              className='sq-heart-color mr-2 inline-block'
+            />
             PARTY · TỔ ĐỘI
           </p>
           <h1 className='sq-title'>{room.roomName || '...'}</h1>
@@ -136,29 +150,29 @@ export default function Room() {
               />
               <span>Hiệu ứng beat</span>
             </label>
-            <Field label='BPM' className='sq-field--bpm'>
-              <input
-                type='number'
-                min={40}
-                max={240}
-                className={`${input} sq-input--bpm`}
-                value={beat.bpm}
-                onChange={(e) => {
-                  const v = Number(e.target.value);
-                  if (Number.isFinite(v) && v > 0) beat.setBpm(v);
-                }}
-              />
-            </Field>
-            <button type='button' className={btnGhostSm} onClick={beat.tapTempo}>
-              TAP
-            </button>
+            <BpmControl />
           </div>
         )}
+        <button
+          type='button'
+          className={`${btnGhostSm} sq-forge-toggle`}
+          aria-expanded={showEq}
+          aria-controls='sq-room-forge'
+          onClick={() => setShowEq((v) => !v)}
+        >
+          <Sprite name='gear' px={2} /> SOUND FORGE
+        </button>
       </div>
+
+      {showEq && (
+        <div id='sq-room-forge'>
+          <SoundForge headingTag='h2' />
+        </div>
+      )}
 
       {/* ---------- scene ---------- */}
       {room.mode === 'classic' ? (
-        <Stage size='full' className='sq-room__stage'>
+        <Stage size='full' spectrum className='sq-room__stage'>
           <PartyHearts count={room.memberCount} />
         </Stage>
       ) : (
@@ -169,11 +183,13 @@ export default function Room() {
             ) : (
               <ChillView accent={ACCENT} />
             )}
-            {showFx && room.mode === 'stage' && (
-              <BeatFxLayer accent={ACCENT} />
-            )}
+            {showFx && room.mode === 'stage' && <BeatFxLayer accent={ACCENT} />}
           </Suspense>
         </div>
+      )}
+
+      {player.trackError && (
+        <Dialogue tone='bad' alert text={player.trackError} />
       )}
 
       {!room.canControl && (
@@ -187,7 +203,11 @@ export default function Room() {
             Hàng chờ <span className='sq-count'>({player.queue.length})</span>
           </h2>
           {room.isOwner && player.queue.length > 0 && (
-            <button type='button' className={btnGhostSm} onClick={player.clearQueue}>
+            <button
+              type='button'
+              className={btnGhostSm}
+              onClick={player.clearQueue}
+            >
               <Sprite name='trash' px={2} /> Xoá tất cả
             </button>
           )}

@@ -5,13 +5,7 @@
  * (entrances, holds, exits, decorations, camera moves, screen effects).
  */
 import { mixRgb, rgba, type RGB } from '../shared/color';
-import {
-  clamp,
-  createRng,
-  mixSeed,
-  pick,
-  type Rng,
-} from '../shared/seed';
+import { clamp, createRng, mixSeed, pick, type Rng } from '../shared/seed';
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -78,7 +72,8 @@ const easeOutBounce = (x: number) => {
 const bell = (p: number) => Math.sin(Math.PI * clamp(p));
 
 /** Soft-white tinted flash color (never pure white: smaller luminance jump). */
-const flashColor = (env: Env, rng: Rng) => mixRgb(pick(rng, env.pal), [255, 255, 255], 0.35);
+const flashColor = (env: Env, rng: Rng) =>
+  mixRgb(pick(rng, env.pal), [255, 255, 255], 0.35);
 
 /* ------------------------------ beat effects ------------------------------ */
 
@@ -98,7 +93,14 @@ const flash: Spawner = {
         dur: clamp(env.beatMs * 0.55, 180, 360),
         draw(c, p) {
           const a = peak * (p < 0.1 ? p / 0.1 : (1 - (p - 0.1) / 0.9) ** 2.2);
-          const g = c.createRadialGradient(env.w / 2, env.h / 2, 0, env.w / 2, env.h / 2, Math.hypot(env.w, env.h) * 0.6);
+          const g = c.createRadialGradient(
+            env.w / 2,
+            env.h / 2,
+            0,
+            env.w / 2,
+            env.h / 2,
+            Math.hypot(env.w, env.h) * 0.6
+          );
           g.addColorStop(0, rgba(col, a * 0.7));
           g.addColorStop(1, rgba(col, a));
           c.fillStyle = g;
@@ -180,7 +182,11 @@ const zoom: Spawner = {
   minIntensity: 0.3,
   cooldown: 3,
   spawn(env, rng, now) {
-    const lines = Array.from({ length: 34 }, () => ({ a: rng() * 6.2832, l: 0.5 + rng() * 0.9, w: 0.4 + rng() * 1.2 }));
+    const lines = Array.from({ length: 34 }, () => ({
+      a: rng() * 6.2832,
+      l: 0.5 + rng() * 0.9,
+      w: 0.4 + rng() * 1.2,
+    }));
     const col = flashColor(env, rng);
     return [
       {
@@ -308,7 +314,10 @@ const confetti: Spawner = {
         vy = (5 + rng() * 25) * env.u;
       }
       return {
-        x, y, vx, vy,
+        x,
+        y,
+        vx,
+        vy,
         rot: rng() * 6.28,
         vr: (rng() - 0.5) * 14,
         w: (0.7 + rng() * 1.1) * env.u * 0.8,
@@ -374,9 +383,14 @@ const stripes: Spawner = {
           for (const b of bars) {
             const q = clamp((p - b.d) / (1 - b.d));
             if (q <= 0 || q >= 1) continue;
-            const x = (dir * (easeOut(q) * 1.6 - 0.8)) * span;
+            const x = dir * (easeOut(q) * 1.6 - 0.8) * span;
             c.fillStyle = rgba(b.col, 0.28 * bell(q) * (0.6 + env.amp * 0.4));
-            c.fillRect(x - span * 0.35, (b.y - 0.5) * span, span * 0.7, b.h * span * 0.5);
+            c.fillRect(
+              x - span * 0.35,
+              (b.y - 0.5) * span,
+              span * 0.7,
+              b.h * span * 0.5
+            );
           }
           c.restore();
         },
@@ -437,10 +451,16 @@ const scanlines: Spawner = {
           const gap = Math.max(3, env.u * 0.55);
           c.fillStyle = `rgba(0,0,0,${a * 1.6})`;
           const off = (t / 40) % gap;
-          for (let y = off; y < env.h; y += gap) c.fillRect(0, y, env.w, gap * 0.38);
+          for (let y = off; y < env.h; y += gap)
+            c.fillRect(0, y, env.w, gap * 0.38);
           // slow rolling bar
           const ry = ((t / 3200) % 1.3) * env.h * 1.3 - env.h * 0.15;
-          const g = c.createLinearGradient(0, ry - env.h * 0.12, 0, ry + env.h * 0.12);
+          const g = c.createLinearGradient(
+            0,
+            ry - env.h * 0.12,
+            0,
+            ry + env.h * 0.12
+          );
           g.addColorStop(0, 'rgba(255,255,255,0)');
           g.addColorStop(0.5, `rgba(255,255,255,${a * 0.55})`);
           g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -468,15 +488,34 @@ const vignette: Spawner = {
         dur: env.beatMs * 4 * bars,
         draw(c, p, _e, _dt, t) {
           const env2 = Math.min(1, p / 0.12, (1 - p) / 0.12);
-          const breath = 0.5 + 0.5 * Math.cos(((t - 0) / env.beatMs) * 6.2832 * (env.reduced ? 0.25 : 0.5));
+          const breath =
+            0.5 +
+            0.5 *
+              Math.cos(
+                ((t - 0) / env.beatMs) * 6.2832 * (env.reduced ? 0.25 : 0.5)
+              );
           const diag = Math.hypot(env.w, env.h);
-          const g = c.createRadialGradient(env.w / 2, env.h / 2, diag * (0.2 + 0.1 * breath), env.w / 2, env.h / 2, diag * 0.62);
+          const g = c.createRadialGradient(
+            env.w / 2,
+            env.h / 2,
+            diag * (0.2 + 0.1 * breath),
+            env.w / 2,
+            env.h / 2,
+            diag * 0.62
+          );
           const a = (0.28 + 0.28 * breath) * (0.5 + env.amp * 0.5) * env2;
           g.addColorStop(0, 'rgba(0,0,0,0)');
           g.addColorStop(1, `rgba(0,0,0,${a})`);
           c.fillStyle = g;
           c.fillRect(0, 0, env.w, env.h);
-          const g2 = c.createRadialGradient(env.w / 2, env.h / 2, diag * 0.3, env.w / 2, env.h / 2, diag * 0.6);
+          const g2 = c.createRadialGradient(
+            env.w / 2,
+            env.h / 2,
+            diag * 0.3,
+            env.w / 2,
+            env.h / 2,
+            diag * 0.6
+          );
           g2.addColorStop(0, rgba(col, 0));
           g2.addColorStop(1, rgba(col, 0.16 * breath * env2));
           c.fillStyle = g2;
@@ -509,7 +548,8 @@ const lightleak: Spawner = {
         dur: env.beatMs * (env.reduced ? 6 : 3.6),
         draw(c, p) {
           c.globalCompositeOperation = 'lighter';
-          const a = bell(p) ** 1.4 * (0.12 + 0.2 * env.amp) * (env.reduced ? 0.5 : 1);
+          const a =
+            bell(p) ** 1.4 * (0.12 + 0.2 * env.amp) * (env.reduced ? 0.5 : 1);
           for (const b of blobs) {
             const cx = env.w * (b.x + (b.x ? -1 : 1) * p * 0.12);
             const cy = env.h * (b.y + b.drift * p);
@@ -551,13 +591,35 @@ const hue: Spawner = {
 };
 
 /** Beat-scope effects chosen on every beat. */
-export const BEAT_SPAWNERS: Spawner[] = [flash, ring, shake, zoom, chroma, glitch, confetti, stripes, strobe];
+export const BEAT_SPAWNERS: Spawner[] = [
+  flash,
+  ring,
+  shake,
+  zoom,
+  chroma,
+  glitch,
+  confetti,
+  stripes,
+  strobe,
+];
+/** Lookup by id (used by the audio-reactive triggers of the engine). */
+export const SPAWNER_BY_ID: Record<string, Spawner> = Object.fromEntries(
+  BEAT_SPAWNERS.map((s) => [s.id, s])
+);
 /** Bar-scope effects chosen on the downbeat. */
 export const BAR_SPAWNERS: Spawner[] = [scanlines, vignette, lightleak, hue];
 
 /* ---------------------------- kinetic typography ---------------------------- */
 
-const ENTER = ['slideL', 'slideUp', 'pop', 'rotate', 'letters', 'zoomFar', 'drop'] as const;
+const ENTER = [
+  'slideL',
+  'slideUp',
+  'pop',
+  'rotate',
+  'letters',
+  'zoomFar',
+  'drop',
+] as const;
 const EXIT = ['fade', 'slideR', 'shrink', 'explode', 'rise'] as const;
 const LOOK = ['fill', 'outline', 'duo', 'split'] as const;
 const FONT = '800 {s}px Inter, "Segoe UI", system-ui, Arial, sans-serif';
@@ -571,10 +633,17 @@ export function titleWords(title: string): string[] {
     .replace(/\s+-\s+/g, ' ')
     .trim();
   const words = clean.split(/\s+/).filter(Boolean);
-  return (words.length ? words : title.split(/\s+/).filter(Boolean)).map((w) => w.toUpperCase());
+  return (words.length ? words : title.split(/\s+/).filter(Boolean)).map((w) =>
+    w.toUpperCase()
+  );
 }
 
-export function spawnWord(word: string, env: Env, rng: Rng, now: number): ActiveFx {
+export function spawnWord(
+  word: string,
+  env: Env,
+  rng: Rng,
+  now: number
+): ActiveFx {
   const enter = env.reduced ? 'fade' : pick(rng, ENTER);
   const exit = env.reduced ? 'fade' : pick(rng, EXIT);
   const look = pick(rng, LOOK);
@@ -592,7 +661,11 @@ export function spawnWord(word: string, env: Env, rng: Rng, now: number): Active
   const [px, py] = pick(rng, spots);
   const angle = env.reduced ? 0 : (rng() - 0.5) * 0.18;
   const chars = Array.from(word);
-  const scatter = chars.map(() => ({ x: rng() - 0.5, y: rng() - 0.5, r: (rng() - 0.5) * 2 }));
+  const scatter = chars.map(() => ({
+    x: rng() - 0.5,
+    y: rng() - 0.5,
+    r: (rng() - 0.5) * 2,
+  }));
   let sized = 0;
   let size = 0;
   let widths: number[] = [];
@@ -606,7 +679,10 @@ export function spawnWord(word: string, env: Env, rng: Rng, now: number): Active
     draw(c, p) {
       if (sized !== env.w + env.h * 1000) {
         sized = env.w + env.h * 1000;
-        size = Math.min(env.h * 0.3, (env.w * 0.84) / (Math.max(3, chars.length) * 0.64));
+        size = Math.min(
+          env.h * 0.3,
+          (env.w * 0.84) / (Math.max(3, chars.length) * 0.64)
+        );
         c.font = FONT.replace('{s}', String(Math.round(size)));
         widths = chars.map((ch) => c.measureText(ch).width + size * spacing);
         total = widths.reduce((a, b) => a + b, 0);
@@ -615,7 +691,14 @@ export function spawnWord(word: string, env: Env, rng: Rng, now: number): Active
       const ps = 0.78;
       const qi = clamp(p / pe);
       const qo = clamp((p - ps) / (1 - ps));
-      let alpha = Math.min(1, qi * 2) * (exit === 'fade' || exit === 'slideR' || exit === 'rise' || exit === 'explode' ? 1 - qo : 1);
+      let alpha =
+        Math.min(1, qi * 2) *
+        (exit === 'fade' ||
+        exit === 'slideR' ||
+        exit === 'rise' ||
+        exit === 'explode'
+          ? 1 - qo
+          : 1);
       alpha *= env.reduced ? 0.5 : 0.92;
       if (alpha <= 0.01) return;
 
@@ -624,13 +707,27 @@ export function spawnWord(word: string, env: Env, rng: Rng, now: number): Active
       let sc = 1;
       let rot = angle;
       switch (enter) {
-        case 'slideL': dx -= (1 - easeOut(qi)) * env.w * 0.4; break;
-        case 'slideUp': dy += (1 - easeOut(qi)) * env.h * 0.25; break;
-        case 'pop': sc *= 0.25 + 0.75 * easeOutBack(qi); break;
-        case 'rotate': rot += (1 - easeOut(qi)) * -0.7; sc *= 0.6 + 0.4 * easeOut(qi); break;
-        case 'zoomFar': sc *= 1 + (1 - easeOut(qi)) * 2.4; break;
-        case 'drop': dy -= (1 - easeOutBounce(qi)) * env.h * 0.4; break;
-        default: break;
+        case 'slideL':
+          dx -= (1 - easeOut(qi)) * env.w * 0.4;
+          break;
+        case 'slideUp':
+          dy += (1 - easeOut(qi)) * env.h * 0.25;
+          break;
+        case 'pop':
+          sc *= 0.25 + 0.75 * easeOutBack(qi);
+          break;
+        case 'rotate':
+          rot += (1 - easeOut(qi)) * -0.7;
+          sc *= 0.6 + 0.4 * easeOut(qi);
+          break;
+        case 'zoomFar':
+          sc *= 1 + (1 - easeOut(qi)) * 2.4;
+          break;
+        case 'drop':
+          dy -= (1 - easeOutBounce(qi)) * env.h * 0.4;
+          break;
+        default:
+          break;
       }
       if (exit === 'slideR') dx += easeIn(qo) * env.w * 0.45;
       if (exit === 'shrink') sc *= 1 - easeIn(qo) * 0.85;
@@ -664,7 +761,13 @@ export function spawnWord(word: string, env: Env, rng: Rng, now: number): Active
         c.save();
         c.translate(cx + widths[i] / 2, cy);
         c.rotate(cr);
-        const draw = (ox: number, oy: number, style: string, stroke = false, a = ca) => {
+        const draw = (
+          ox: number,
+          oy: number,
+          style: string,
+          stroke = false,
+          a = ca
+        ) => {
           c.globalAlpha = a;
           if (stroke) {
             c.lineWidth = Math.max(1.5, size * 0.035);

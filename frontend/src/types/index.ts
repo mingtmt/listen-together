@@ -145,7 +145,30 @@ export interface BeatSnapshot {
   /** Position inside the current beat, 0..1. */
   phase: number;
   bpm: number;
-  /** Simulated loudness 0..1: peaks on the beat (strongest on downbeats), decays, 0 when paused. */
+  /**
+   * Loudness 0..1: peaks on the beat and decays, 0 when paused. Driven by the
+   * real audio (onsets + RMS) when `real`, otherwise simulated from the BPM.
+   */
   energy: number;
   playing: boolean;
+  /** True when beat/energy come from live audio analysis (false: simulated BPM clock). */
+  real: boolean;
+}
+
+/** One frame of the audio spectrum (see useSpectrum). The typed arrays are REUSED between frames: copy them to keep. */
+export interface SpectrumFrame {
+  /** 0..1 per band, log-spaced (low -> high), perceptually scaled (dB + tilt). */
+  bins: Float32Array;
+  /** Downsampled time-domain signal, -1..1 (128 points). */
+  waveform?: Float32Array;
+  /** 0..1 energy of ~30-200Hz / 200-2000Hz / 2k-12kHz. */
+  bass: number;
+  mid: number;
+  treble: number;
+  /** Loudness 0..1 (RMS mapped from -50..0 dBFS). */
+  level: number;
+  /** The room/queue is playing. */
+  playing: boolean;
+  /** False when no live audio is available (autoplay-blocked / loading): the frame is a gentle fake derived from the beat clock. */
+  real: boolean;
 }

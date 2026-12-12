@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { unlockAudio } from '@/core/audio/unlock';
 import * as actions from '@/core/player/actions';
 import { useCanControl } from '@/core/player/permissions';
 import { thumbnailUrl } from '@/services/youtubeService';
@@ -25,6 +26,8 @@ export function usePlayerControls() {
   const duration = usePlayerStore((s) => s.duration);
   const libraryTracks = useLibraryStore((s) => s.tracks);
   const canControl = useCanControl();
+  const trackError = usePlayerStore((s) => s.trackError);
+  const audioBlocked = usePlayerStore((s) => s.audioBlocked);
 
   const queue = useMemo<QueueItem[]>(() => {
     const byVideo = new Map(libraryTracks.map((t) => [t.videoId, t]));
@@ -59,6 +62,11 @@ export function usePlayerControls() {
     isInRoom,
     /** False for room listeners: control actions below do nothing. */
     canControl,
+    /** Vietnamese message when the current track failed to load (auto-skips shortly after), else null. */
+    trackError: trackError?.message ?? null,
+    /** Autoplay blocked: show a prompt that calls `unlockAudio` (see also useAudioUnlock). */
+    audioBlocked,
+    unlockAudio,
 
     togglePlay: actions.togglePlay,
     next: actions.next,

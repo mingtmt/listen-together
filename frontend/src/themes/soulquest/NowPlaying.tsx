@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { formatTime, usePlayerControls } from '@/core/hooks';
 import { Dialogue, Say } from './Dialogue';
 import { Sprite } from './Pixel';
+import { Spectrum } from './Spectrum';
 import { HpBar, SongCard } from './ui';
 import { btn, btnGhostSm, btnSm, btnWhite } from './cls';
 
@@ -64,10 +65,19 @@ export function DialogueDock() {
       <Dialogue text={line} className='sq-dock__box'>
         {np && (
           <>
-            <p className='sq-dock__artist'>
-              {np.artist || '—'}
-              {p.queue.length > 0 && ` · ${p.currentIdx + 1}/${p.queue.length}`}
-            </p>
+            <div className='sq-dock__meta'>
+              <p className='sq-dock__artist'>
+                {np.artist || '—'}
+                {p.queue.length > 0 &&
+                  ` · ${p.currentIdx + 1}/${p.queue.length}`}
+              </p>
+              <Spectrum
+                bins={16}
+                cell={3}
+                barCells={2}
+                className='sq-dock__spectrum'
+              />
+            </div>
             <div className='sq-dock__ctl'>
               <div className='sq-dock__btns'>
                 <Ctl label='Bài trước' onClick={p.prev} disabled={locked}>
@@ -115,8 +125,12 @@ export function DialogueDock() {
                 step={0.1}
                 disabled={locked}
                 onChange={p.seekPercent}
-                left={<span className='sq-time'>{formatTime(p.currentTime)}</span>}
-                right={<span className='sq-time'>{formatTime(p.duration)}</span>}
+                left={
+                  <span className='sq-time'>{formatTime(p.currentTime)}</span>
+                }
+                right={
+                  <span className='sq-time'>{formatTime(p.duration)}</span>
+                }
               />
               <div className='sq-dock__vol'>
                 <button
@@ -143,6 +157,11 @@ export function DialogueDock() {
               </div>
             </div>
           </>
+        )}
+        {p.trackError && (
+          <Say tone='bad' alert className='sq-dock__lock'>
+            {p.trackError}
+          </Say>
         )}
         {listenerInRoom && (
           <Say tone='dim' className='sq-dock__lock'>
@@ -233,7 +252,9 @@ export function NextUp() {
               onClick={() => p.playIndex(i)}
               title={q.title}
             >
-              <span className='sq-nextup__n'>{String(i + 1).padStart(2, '0')}</span>
+              <span className='sq-nextup__n'>
+                {String(i + 1).padStart(2, '0')}
+              </span>
               <span className='truncate'>{q.title}</span>
             </button>
           </li>

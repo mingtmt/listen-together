@@ -1,12 +1,13 @@
 import { Check } from 'lucide-react';
-import { useAuth, useBeat, useTheme } from '@/core/hooks';
+import { useAuth, useTheme } from '@/core/hooks';
+import BpmControl from './BpmControl';
 import { OnAir } from './Deck';
+import EqConsole from './EqConsole';
 import { PageHead } from './ui';
 
 export default function Settings() {
   const { themes, themeId, setTheme } = useTheme();
   const { user, logout } = useAuth();
-  const beat = useBeat();
   const since = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString('vi-VN')
     : null;
@@ -43,46 +44,24 @@ export default function Settings() {
             <i aria-hidden />
           </p>
           <p className='vn-note'>
-            Đồng hồ nhịp mô phỏng, dùng cho sân khấu và hiệu ứng beat.
+            Tự động: dò nhịp thật từ âm thanh đang phát. Thủ công: đồng hồ nhịp
+            mô phỏng theo BPM bạn đặt, dùng cho sân khấu và hiệu ứng beat.
           </p>
-          <div className='vn-tempo'>
-            <label className='vn-bpm'>
-              <span className='vn-label'>BPM</span>
-              <input
-                type='number'
-                min={40}
-                max={240}
-                className='vn-input vn-input--num vn-tempo__num'
-                value={beat.bpm}
-                onChange={(e) => beat.setBpm(Number(e.target.value))}
-              />
-            </label>
-            <button className='vn-btn vn-btn--ghost' onClick={beat.tapTempo}>
-              Tap tempo
-            </button>
-            <OnAir />
-          </div>
-          <label className='vn-field'>
-            <span className='vn-label'>Trượt để chỉnh ({beat.bpm})</span>
-            <input
-              type='range'
-              className='vn-range'
-              min={60}
-              max={200}
-              value={Math.min(200, Math.max(60, beat.bpm))}
-              style={
-                {
-                  '--p': `${((Math.min(200, Math.max(60, beat.bpm)) - 60) / 140) * 100}%`,
-                } as React.CSSProperties
-              }
-              onChange={(e) => beat.setBpm(Number(e.target.value))}
-            />
-          </label>
+          <BpmControl big slider />
+          <OnAir />
+        </section>
+
+        <section className='vn-col vn-col--console' aria-labelledby='vn-s4'>
+          <p className='vn-side' id='vn-s4'>
+            <span>III. Âm thanh · Console</span>
+            <i aria-hidden />
+          </p>
+          <EqConsole />
         </section>
 
         <section className='vn-col vn-col--themes' aria-labelledby='vn-s2'>
           <p className='vn-side' id='vn-s2'>
-            <span>III. Giao diện · Stylebook</span>
+            <span>IV. Giao diện · Stylebook</span>
             <i aria-hidden />
           </p>
           <ul className='vn-themes'>

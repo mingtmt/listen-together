@@ -1,6 +1,7 @@
 import { WALLPAPER_FACTORIES } from './wallpapers';
 import { WALLPAPERS } from './catalogue';
 import { hashString } from '../shared/seed';
+import { SILENT_AUDIO } from './draw';
 
 const cache = new Map<string, string>();
 const listeners = new Set<() => void>();
@@ -27,7 +28,15 @@ export function ensureThumbnails() {
         // Warm up so particles / drops are spread out.
         for (let i = 0; i < 70; i++) {
           t += 0.05;
-          rt.draw(ctx, { t, dt: 0.05, energy: 0, beat: 0, playing: false, motion: 1 });
+          rt.draw(ctx, {
+            t,
+            dt: 0.05,
+            energy: 0,
+            beat: 0,
+            playing: false,
+            motion: 1,
+            audio: SILENT_AUDIO,
+          });
         }
         cache.set(id, c.toDataURL('image/jpeg', 0.82));
         listeners.forEach((l) => l());

@@ -2,7 +2,8 @@ import { Headphones, Play } from 'lucide-react';
 import { formatTime, usePlayerControls } from '@/core/hooks';
 import { cx, pad2 } from '../lib';
 import { Cd } from './Gadgets';
-import { EqBars, SegBar } from './Meters';
+import { SegBar } from './Meters';
+import Spectrum from './Spectrum';
 import { ListenerHint, SeekBar, Transport, VolumeBar } from './Transport';
 import Window from './Window';
 
@@ -70,7 +71,9 @@ export default function PlayerFull({
           </div>
         </div>
 
-        <EqBars count={34} />
+        <div className='hp-spectrum'>
+          <Spectrum variant='player' />
+        </div>
 
         <div className='h-lcd hp-lcd' aria-label='Màn hình trình phát'>
           <span className='h-lcd-dim'>NOW PLAYING</span>

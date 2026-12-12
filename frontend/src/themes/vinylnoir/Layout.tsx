@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
 import { useAuth } from '@/core/hooks';
 import Deck, { OnAir } from './Deck';
+import { NeedleNotice } from './Notices';
 import { issueInfo } from './utils';
 
 const links = [
@@ -121,6 +122,8 @@ function TopBar() {
 }
 
 export default function Layout({ children }: { children: ReactNode }) {
+  // the Room page carries its own, larger prompt
+  const inRoom = useLocation().pathname.startsWith('/room/');
   return (
     <div className='vn-root vn-shell'>
       <a href='#vn-main' className='vn-skip'>
@@ -133,6 +136,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           {children}
         </main>
         <Deck />
+        {!inRoom && <NeedleNotice />}
       </div>
     </div>
   );

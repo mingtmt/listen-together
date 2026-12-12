@@ -1,4 +1,5 @@
 import { useAuth, useTheme } from '@/core/hooks';
+import EqPanel from './EqPanel';
 import { btnGhost, card, pageTitle } from './styles';
 
 export default function Settings() {
@@ -35,6 +36,8 @@ export default function Settings() {
           ))}
         </div>
       </section>
+
+      <EqPanel />
 
       <section className={card}>
         <h2 className='mb-2 font-semibold'>Tài khoản</h2>

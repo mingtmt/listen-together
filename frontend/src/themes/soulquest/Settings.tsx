@@ -1,13 +1,14 @@
-import { useAuth, useBeat, useTheme } from '@/core/hooks';
+import { useAuth, useTheme } from '@/core/hooks';
+import { BpmControl } from './BpmControl';
 import { Dialogue } from './Dialogue';
 import { HeroHeart } from './Scene';
-import { Field, Heading } from './ui';
-import { btnGhostSm, btnSm, input } from './cls';
+import { SoundForge } from './SoundForge';
+import { Heading } from './ui';
+import { btnGhostSm } from './cls';
 
 export default function Settings() {
   const { themes, themeId, setTheme } = useTheme();
   const { user, logout } = useAuth();
-  const beat = useBeat();
 
   return (
     <div className='sq-stack'>
@@ -56,27 +57,15 @@ export default function Settings() {
         </h2>
         <div className='sq-beatrow'>
           <HeroHeart size='sm' />
-          <Field label='BPM' className='sq-field--bpm'>
-            <input
-              type='number'
-              min={40}
-              max={240}
-              className={`${input} sq-input--bpm`}
-              value={beat.bpm}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (Number.isFinite(v) && v > 0) beat.setBpm(v);
-              }}
-            />
-          </Field>
-          <button type='button' className={btnSm} onClick={beat.tapTempo}>
-            TAP
-          </button>
+          <BpmControl />
         </div>
         <p className='sq-stats mt-2'>
-          Gõ nhịp theo bài hát để trái tim đập cùng nhịp.
+          AUTO tự dò nhịp từ bài hát. MANUAL: gõ TAP theo nhịp để trái tim đập
+          cùng bạn.
         </p>
       </section>
+
+      <SoundForge />
 
       <section className='sq-box sq-panel' aria-labelledby='sq-set-user'>
         <p className='sq-eyebrow'>PLAYER</p>

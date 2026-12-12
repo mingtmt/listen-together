@@ -14,6 +14,7 @@ import {
 import {
   trackTitle,
   useBeat,
+  useBreakpoint,
   useLibrary,
   usePlayerControls,
   usePlaylists,
@@ -21,10 +22,14 @@ import {
 } from '@/core/hooks';
 import { BeatFxLayer, ChillView, StageView } from '@/experiences';
 import type { RoomMode } from '@/types';
+import BpmSource from '../components/BpmControls';
+import EqWindow from '../components/EqWindow';
 import { Cassette } from '../components/Gadgets';
 import { LoadingBar } from '../components/Meters';
+import { AudioUnlockPrompt } from '../components/Notices';
 import PlayerFull from '../components/PlayerFull';
 import QueueList from '../components/QueueList';
+import { SpectrumWindow } from '../components/SpectrumWindow';
 import Window from '../components/Window';
 import { ACCENT, PALETTE, cx, copyText } from '../lib';
 
@@ -43,6 +48,7 @@ export default function Room() {
   const { tracks } = useLibrary();
   const { playlists } = usePlaylists();
   const beat = useBeat();
+  const breakpoint = useBreakpoint();
   const [loading, setLoading] = useState(false);
   const [showFx, setShowFx] = useState(false);
   const [copied, setCopied] = useState<Copied>(null);
@@ -62,6 +68,7 @@ export default function Room() {
 
   return (
     <div className='h-grid'>
+      <AudioUnlockPrompt inline className='h-col-12' />
       <Window
         className='h-col-12 h-roomhead'
         title={`Phòng: ${room.roomName || '...'}`}
@@ -153,6 +160,7 @@ export default function Room() {
               />
               <span className='h-fav-box'>Hiệu ứng beat</span>
             </label>
+            <BpmSource />
             <label className='h-bpm'>
               <span className='h-label'>BPM</span>
               <input
@@ -197,8 +205,9 @@ export default function Room() {
         </Window>
       )}
 
-      <div className='h-col-7'>
+      <div className='h-col-7 h-stack'>
         <PlayerFull />
+        {room.mode === 'classic' && <SpectrumWindow />}
       </div>
 
       <div className='h-col-5 h-stack'>
@@ -289,6 +298,8 @@ export default function Room() {
             </div>
           </Window>
         )}
+
+        <EqWindow collapsible defaultCollapsed={breakpoint === 'mobile'} />
       </div>
     </div>
   );

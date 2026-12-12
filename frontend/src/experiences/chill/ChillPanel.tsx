@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { Check, SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
 import { SFX, WALLPAPERS } from './catalogue';
+import { VIZ_STYLES, type VizStyle } from './vizStore';
 import {
   ensureThumbnails,
   getThumbnail,
@@ -12,8 +13,12 @@ interface Props {
   accent: string;
   open: boolean;
   onToggle: () => void;
-  tab: 'wallpaper' | 'sound';
-  onTab: (t: 'wallpaper' | 'sound') => void;
+  tab: 'wallpaper' | 'sound' | 'viz';
+  onTab: (t: 'wallpaper' | 'sound' | 'viz') => void;
+  vizStyle: VizStyle;
+  onVizStyle: (s: VizStyle) => void;
+  reactive: boolean;
+  onReactive: (v: boolean) => void;
   wallpaperId: string;
   onWallpaper: (id: string) => void;
   sfx: Record<string, number>;
@@ -31,6 +36,10 @@ export default function ChillPanel({
   onToggle,
   tab,
   onTab,
+  vizStyle,
+  onVizStyle,
+  reactive,
+  onReactive,
   wallpaperId,
   onWallpaper,
   sfx,
@@ -49,7 +58,10 @@ export default function ChillPanel({
   return (
     <div
       className='pointer-events-none absolute inset-x-3 bottom-3 z-20 flex flex-col items-end gap-2 sm:left-auto sm:w-80'
-      style={{ ['--xp-accent' as string]: accent, maxHeight: 'calc(100% - 1.5rem)' }}
+      style={{
+        ['--xp-accent' as string]: accent,
+        maxHeight: 'calc(100% - 1.5rem)',
+      }}
     >
       {open && (
         <section
@@ -61,7 +73,11 @@ export default function ChillPanel({
             {(
               [
                 ['wallpaper', 'Hình nền'],
-                ['sound', `Âm thanh${activeSounds ? ` · ${activeSounds}` : ''}`],
+                [
+                  'sound',
+                  `Âm thanh${activeSounds ? ` · ${activeSounds}` : ''}`,
+                ],
+                ['viz', 'Phổ nhạc'],
               ] as const
             ).map(([id, label]) => (
               <button
@@ -132,6 +148,61 @@ export default function ChillPanel({
                   );
                 })}
               </ul>
+            ) : tab === 'viz' ? (
+              <div className='flex flex-col gap-3'>
+                <p className='text-[11px] text-white/60'>
+                  Hình ảnh hóa phổ âm thanh thật của bài đang phát.
+                </p>
+                <ul className='grid grid-cols-2 gap-2'>
+                  {VIZ_STYLES.map((v) => {
+                    const active = v.id === vizStyle;
+                    return (
+                      <li key={v.id}>
+                        <button
+                          type='button'
+                          onClick={() => onVizStyle(v.id)}
+                          aria-pressed={active}
+                          title={v.description}
+                          className='flex h-full w-full flex-col items-start gap-1 rounded-xl border-2 bg-white/5 p-2.5 text-left transition-colors hover:bg-white/10'
+                          style={{
+                            borderColor: active
+                              ? accent
+                              : 'rgba(255,255,255,.08)',
+                          }}
+                        >
+                          <span className='text-xl leading-none' aria-hidden>
+                            {v.emoji}
+                          </span>
+                          <span className='text-xs font-semibold'>
+                            {v.name}
+                          </span>
+                          <span className='text-[10px] leading-snug text-white/55'>
+                            {v.description}
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <label className='flex cursor-pointer items-center justify-between gap-3 rounded-xl bg-white/5 px-3 py-2.5'>
+                  <span>
+                    <span className='block text-xs font-semibold'>
+                      Hình nền phản ứng theo nhạc
+                    </span>
+                    <span className='block text-[10px] text-white/55'>
+                      Mưa, cực quang, lửa, gió, neon... nhúc nhích nhẹ theo âm
+                      thanh.
+                    </span>
+                  </span>
+                  <input
+                    type='checkbox'
+                    checked={reactive}
+                    onChange={(e) => onReactive(e.target.checked)}
+                    className='size-4 shrink-0'
+                    style={{ accentColor: accent }}
+                  />
+                </label>
+              </div>
             ) : (
               <div className='flex flex-col gap-3'>
                 <div className='flex items-center justify-between gap-2 text-[11px] text-white/60'>
@@ -144,10 +215,16 @@ export default function ChillPanel({
                     <button
                       type='button'
                       onClick={onToggleMute}
-                      aria-label={muted ? 'Bật âm thanh nền' : 'Tắt tiếng âm thanh nền'}
+                      aria-label={
+                        muted ? 'Bật âm thanh nền' : 'Tắt tiếng âm thanh nền'
+                      }
                       className='grid size-7 place-items-center rounded-lg bg-white/10 hover:bg-white/20'
                     >
-                      {muted ? <VolumeX className='size-3.5' /> : <Volume2 className='size-3.5' />}
+                      {muted ? (
+                        <VolumeX className='size-3.5' />
+                      ) : (
+                        <Volume2 className='size-3.5' />
+                      )}
                     </button>
                     <button
                       type='button'
@@ -162,11 +239,20 @@ export default function ChillPanel({
                 {SFX.map((s) => {
                   const v = sfx[s.id] ?? 0;
                   return (
-                    <label key={s.id} className='flex items-center gap-2.5' title={s.description}>
-                      <span className='w-5 shrink-0 text-center text-base' aria-hidden>
+                    <label
+                      key={s.id}
+                      className='flex items-center gap-2.5'
+                      title={s.description}
+                    >
+                      <span
+                        className='w-5 shrink-0 text-center text-base'
+                        aria-hidden
+                      >
                         {s.emoji}
                       </span>
-                      <span className='w-24 shrink-0 text-xs font-medium'>{s.name}</span>
+                      <span className='w-24 shrink-0 text-xs font-medium'>
+                        {s.name}
+                      </span>
                       <input
                         type='range'
                         min={0}

@@ -4,6 +4,7 @@ import { formatTime, usePlayerControls } from '@/core/hooks';
 import { Cd } from './Gadgets';
 import { SegBar } from './Meters';
 import PlayerFull from './PlayerFull';
+import Spectrum from './Spectrum';
 import QueueList from './QueueList';
 import { ListenerHint, Transport } from './Transport';
 import Window from './Window';
@@ -31,16 +32,19 @@ export default function PlayerMini() {
         className='h-mini'
         bodyClassName='hm'
         actions={
-          <button
-            type='button'
-            className='hw-box hw-box--wide'
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label={open ? 'Thu gọn trình phát' : 'Mở rộng trình phát'}
-            title={open ? 'Thu gọn' : 'Mở rộng'}
-          >
-            {open ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
-          </button>
+          <>
+            <Spectrum variant='mini' className='hm-spec' />
+            <button
+              type='button'
+              className='hw-box hw-box--wide'
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-label={open ? 'Thu gọn trình phát' : 'Mở rộng trình phát'}
+              title={open ? 'Thu gọn' : 'Mở rộng'}
+            >
+              {open ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+            </button>
+          </>
         }
       >
         <div className='hm-row'>

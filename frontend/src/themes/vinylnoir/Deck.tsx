@@ -18,7 +18,9 @@ import {
   usePlayerControls,
 } from '@/core/hooks';
 import Marquee from './Marquee';
+import Spectrum from './Spectrum';
 import Turntable from './Turntable';
+import { TrackErratum } from './Notices';
 import { Glyph } from './ui';
 import { pad2, sideOf } from './utils';
 
@@ -151,6 +153,16 @@ function HostNote() {
   );
 }
 
+/** The failed-track notice as a one-line erratum, for the cramped decks. */
+function DeckErratum({ message }: { message: string }) {
+  return (
+    <p role='alert' className='vn-deck__erratum'>
+      <b>Đính chính</b>
+      <span>{message}</span>
+    </p>
+  );
+}
+
 function sideLabel(p: Controls) {
   if (!p.nowPlaying) return 'Bàn xoay trống';
   return `Side ${sideOf(p.currentIdx, p.queue.length)} · Track ${pad2(p.currentIdx + 1)}/${pad2(p.queue.length)}`;
@@ -167,6 +179,7 @@ function WideDeck({ p }: { p: Controls }) {
         {np?.artist && <em>{np.artist}</em>}
         <span className='vn-star'>✦</span>
       </Marquee>
+      <Spectrum variant='bars' bins={64} className='vn-deck__spec' />
       <div className='vn-deck__body'>
         <div className='vn-deck__rec'>
           <Turntable
@@ -180,11 +193,15 @@ function WideDeck({ p }: { p: Controls }) {
           <p className='vn-deck__title' title={np?.title}>
             {np ? np.title : 'Chưa có đĩa trên bàn xoay'}
           </p>
-          <p className='vn-deck__artist'>
-            {np
-              ? np.artist || 'Không rõ nghệ sĩ'
-              : 'Chọn một bài trong Thư viện, hoặc nạp playlist vào phòng.'}
-          </p>
+          {p.trackError ? (
+            <DeckErratum message={p.trackError} />
+          ) : (
+            <p className='vn-deck__artist'>
+              {np
+                ? np.artist || 'Không rõ nghệ sĩ'
+                : 'Chọn một bài trong Thư viện, hoặc nạp playlist vào phòng.'}
+            </p>
+          )}
         </div>
         <div className='vn-deck__ctl'>
           <Transport p={p} />
@@ -242,9 +259,15 @@ function MobileDeck({ p }: { p: Controls }) {
           />
           <span className='vn-mdeck__text'>
             <span className='vn-mdeck__title'>{np.title}</span>
-            <span className='vn-mdeck__artist'>
-              {np.artist || sideLabel(p)}
-            </span>
+            {p.trackError ? (
+              <span className='vn-mdeck__artist is-error'>
+                Đính chính · {p.trackError}
+              </span>
+            ) : (
+              <span className='vn-mdeck__artist'>
+                {np.artist || sideLabel(p)}
+              </span>
+            )}
           </span>
         </button>
         <button
@@ -298,8 +321,15 @@ function MobileDeck({ p }: { p: Controls }) {
               playing={p.isPlaying}
             />
           </div>
+          <Spectrum
+            variant='curve'
+            bins={48}
+            scope
+            className='vn-sheet__spec'
+          />
           <h2 className='vn-sheet__title'>{np.title}</h2>
           <p className='vn-sheet__artist'>{np.artist || 'Không rõ nghệ sĩ'}</p>
+          <TrackErratum />
           <Progress p={p} />
           <Transport p={p} big />
           {!p.canControl && <HostNote />}

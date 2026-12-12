@@ -5,6 +5,7 @@ import DesktopBackdrop from './components/Decor';
 import DesktopIcons from './components/DesktopIcons';
 import Dock from './components/Dock';
 import Footer from './components/Footer';
+import { Notices } from './components/Notices';
 import PlayerMini from './components/PlayerMini';
 import Taskbar from './components/Taskbar';
 
@@ -36,6 +37,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         {!inRoom && <Dock />}
       </div>
       {!inRoom && <PlayerMini />}
+      <Notices hideAudio={inRoom} />
       <Taskbar />
     </div>
   );

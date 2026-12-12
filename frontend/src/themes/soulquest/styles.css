@@ -40,7 +40,11 @@
     font-size: 22px;
     line-height: 1.2;
     background:
-      radial-gradient(ellipse 70% 40% at 50% 0%, rgba(124, 77, 255, 0.16), transparent 70%),
+      radial-gradient(
+        ellipse 70% 40% at 50% 0%,
+        rgba(124, 77, 255, 0.16),
+        transparent 70%
+      ),
       var(--sq-bg);
     -webkit-font-smoothing: none;
   }
@@ -825,7 +829,11 @@
     inset: 0;
     pointer-events: none;
     background:
-      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.3) 0 2px, transparent 2px 4px),
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.3) 0 2px,
+        transparent 2px 4px
+      ),
       radial-gradient(ellipse at 50% 40%, transparent 50%, rgba(5, 3, 11, 0.55));
   }
   & .sq-songcard__noart {
@@ -833,7 +841,12 @@
     display: grid;
     place-items: center;
     height: 100%;
-    background: radial-gradient(circle at 50% 55%, #4a2bb0 0%, #1a0e45 60%, #0a0520);
+    background: radial-gradient(
+      circle at 50% 55%,
+      #4a2bb0 0%,
+      #1a0e45 60%,
+      #0a0520
+    );
     filter: drop-shadow(0 0 10px rgba(124, 77, 255, 0.8));
   }
   & .sq-songcard__spark {
@@ -1093,7 +1106,9 @@
     margin: 3px;
     font-size: 30px;
     line-height: 1;
-    box-shadow: 0 0 0 3px #000, 0 0 0 6px rgba(255, 255, 255, 0.35);
+    box-shadow:
+      0 0 0 3px #000,
+      0 0 0 6px rgba(255, 255, 255, 0.35);
   }
   & .sq-scroll__emblem--lg {
     width: 70px;
@@ -1136,10 +1151,14 @@
     margin: 5px;
     border: 0;
     cursor: pointer;
-    box-shadow: 0 0 0 3px var(--sq-bg), 0 0 0 5px rgba(255, 255, 255, 0.25);
+    box-shadow:
+      0 0 0 3px var(--sq-bg),
+      0 0 0 5px rgba(255, 255, 255, 0.25);
   }
   & .sq-swatch[aria-pressed='true'] {
-    box-shadow: 0 0 0 3px var(--sq-bg), 0 0 0 6px #fff;
+    box-shadow:
+      0 0 0 3px var(--sq-bg),
+      0 0 0 6px #fff;
   }
   & .sq-emblem {
     width: 40px;
@@ -1534,7 +1553,15 @@
     width: max-content;
     animation: soulquest-float 3s steps(6) infinite alternate;
     filter: drop-shadow(0 0 12px rgba(124, 77, 255, 0.95))
-      drop-shadow(0 0 calc(18px + 26px * var(--sq-energy, 0.4)) rgba(124, 77, 255, 0.7));
+      drop-shadow(
+        0 0 calc(18px + 26px * var(--sq-energy, 0.4) + 24px * var(--sq-bass, 0))
+          rgba(124, 77, 255, 0.7)
+      );
+  }
+  /* real bass drives a stepped swell of the heart */
+  & .sq-hero-heart svg {
+    transform: scale(calc(1 + 0.1 * var(--sq-bass, 0)));
+    transform-origin: 50% 60%;
   }
   & .sq-stage--fill .sq-hero-heart svg {
     width: 104px;
@@ -2051,7 +2078,10 @@
     /* login: 3-column title screen */
     & .sq-login__grid {
       display: grid;
-      grid-template-columns: minmax(300px, 1fr) minmax(0, 1.55fr) minmax(300px, 1fr);
+      grid-template-columns: minmax(300px, 1fr) minmax(0, 1.55fr) minmax(
+          300px,
+          1fr
+        );
       gap: 28px;
       align-items: stretch;
       min-height: 100dvh;
@@ -2079,8 +2109,16 @@
       margin: 0;
       background: transparent;
       box-shadow: none;
-      -webkit-mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, #000 60%, transparent 100%);
-      mask-image: radial-gradient(ellipse 85% 90% at 50% 50%, #000 60%, transparent 100%);
+      -webkit-mask-image: radial-gradient(
+        ellipse 85% 90% at 50% 50%,
+        #000 60%,
+        transparent 100%
+      );
+      mask-image: radial-gradient(
+        ellipse 85% 90% at 50% 50%,
+        #000 60%,
+        transparent 100%
+      );
     }
     & .sq-login__form {
       position: relative;
@@ -2245,5 +2283,330 @@
 @supports not selector(::-webkit-scrollbar) {
   [data-theme='soulquest'] {
     scrollbar-color: var(--sq-violet) var(--sq-panel);
+  }
+}
+
+/* ==================================================================== */
+/* audio: spectrum, SOUND FORGE (equalizer), unlock prompt, BPM source    */
+/* ==================================================================== */
+[data-theme='soulquest'] {
+  /* ---- pixel spectrum canvas ---- */
+  & .sq-spectrum {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+  }
+  & .sq-stage__spectrum {
+    position: absolute;
+    left: 0;
+    bottom: 9%;
+    z-index: 1;
+    width: 100%;
+    height: 72%;
+    opacity: 0.8;
+  }
+  & .sq-dock__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 2px 0 0 27px;
+  }
+  & .sq-dock__meta .sq-dock__artist {
+    margin: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  & .sq-dock__spectrum {
+    flex: none;
+    width: 96px;
+    height: 24px;
+  }
+
+  /* ---- audio unlock ("broken seal") ---- */
+  & .sq-unlock {
+    position: sticky;
+    top: 8px;
+    z-index: 45;
+  }
+  & .sq-unlock .sq-dialogue {
+    background: #12040c;
+  }
+  & .sq-unlock__act {
+    display: flex;
+    margin-top: 8px;
+    padding-left: 27px;
+  }
+
+  /* ---- BPM source ---- */
+  & .sq-bpm {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 6px 16px;
+  }
+  & .sq-bpm__state {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: 19px;
+    color: var(--sq-mute);
+  }
+
+  /* ---- SOUND FORGE ---- */
+  & .sq-forge {
+    container-type: inline-size;
+    container-name: sqforge;
+  }
+  & .sq-forge__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+  }
+  & .sq-forge__tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 14px;
+  }
+  & .sq-forge__hint {
+    font-size: 20px;
+  }
+  & .sq-forge__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  & .sq-forge__stats {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    transition: opacity 0.2s steps(3);
+  }
+  & .sq-forge[data-off='true'] .sq-forge__stats,
+  & .sq-forge[data-off='true'] .sq-forge__menu {
+    opacity: 0.45;
+  }
+  & .sq-forge__powerbar {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+  }
+  & .sq-forge__powerbar .sq-hp {
+    --fill: var(--sq-gold);
+  }
+  /* 0 dB tick on the POWER bar */
+  & .sq-forge__powerbar::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 3px;
+    bottom: 3px;
+    width: 3px;
+    margin-left: -1px;
+    background: #fff;
+    box-shadow: 0 0 0 1px #000;
+    pointer-events: none;
+  }
+  & .sq-forge__db {
+    flex: none;
+    min-width: 6.4ch;
+    text-align: right;
+    font-size: 20px;
+    color: var(--sq-gold);
+    font-variant-numeric: tabular-nums;
+  }
+  & .sq-forge__bands {
+    display: grid;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+    gap: 0 2px;
+    padding: 6px 0 0;
+  }
+  & .sq-stat {
+    --cell: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  & .sq-stat__val {
+    height: 1em;
+    font-size: 16px;
+    line-height: 1;
+    letter-spacing: 0;
+    color: var(--sq-mute);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  & .sq-stat[data-boost='true'] .sq-stat__val {
+    color: var(--sq-gold);
+  }
+  & .sq-stat[data-cut='true'] .sq-stat__val {
+    color: var(--sq-violet-hi);
+  }
+  & .sq-stat__track {
+    position: relative;
+    width: 20px;
+    height: calc(24 * var(--cell));
+    margin: 3px;
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 5px, #000 5px 7px),
+      linear-gradient(0deg, var(--sq-violet) var(--a), transparent var(--a)),
+      linear-gradient(
+        0deg,
+        transparent 50%,
+        var(--sq-gold) 50%,
+        var(--sq-gold) var(--p),
+        transparent var(--p)
+      ),
+      #1b1040;
+    box-shadow:
+      0 -3px 0 0 #6d55c9,
+      0 3px 0 0 #6d55c9,
+      -3px 0 0 0 #6d55c9,
+      3px 0 0 0 #6d55c9;
+  }
+  & .sq-stat__track:focus-visible {
+    outline: 3px solid var(--sq-gold);
+    outline-offset: 5px;
+  }
+  & .sq-stat__track[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+  /* 0 dB marker */
+  & .sq-stat__zero {
+    position: absolute;
+    left: -7px;
+    right: -7px;
+    top: 50%;
+    height: 3px;
+    margin-top: -1px;
+    background: #fff;
+    opacity: 0.75;
+    pointer-events: none;
+  }
+  /* current value cap (the "knob") */
+  & .sq-stat__cap {
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    bottom: var(--p);
+    height: 5px;
+    margin-bottom: -2px;
+    background: #fff;
+    box-shadow: 0 0 0 2px #000;
+    pointer-events: none;
+  }
+  & .sq-stat__hz {
+    font-family: var(--sq-px);
+    font-size: 8px;
+    letter-spacing: 0;
+    color: var(--sq-violet-hi);
+  }
+  & .sq-forge__axis {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    font-family: var(--sq-px);
+    font-size: 7px;
+    letter-spacing: 0.1em;
+    color: var(--sq-mute);
+  }
+
+  /* preset menu: selectable list with a heart cursor */
+  & .sq-forge__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 6px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  & .sq-forge__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 40px;
+    padding: 4px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--sq-ink);
+    font-family: var(--sq-font);
+    font-size: 21px;
+    line-height: 0.95;
+    text-align: left;
+    cursor: pointer;
+  }
+  & .sq-forge__item span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  & .sq-forge__item:disabled {
+    cursor: not-allowed;
+  }
+  & .sq-forge__cursor {
+    opacity: 0;
+    flex: none;
+  }
+  & .sq-forge__item:hover:not(:disabled) {
+    background: var(--sq-violet-dim);
+  }
+  & .sq-forge__item:hover:not(:disabled) .sq-forge__cursor {
+    opacity: 0.5;
+  }
+  & .sq-forge__item:focus-visible .sq-forge__cursor,
+  & .sq-forge__item[aria-pressed='true'] .sq-forge__cursor,
+  & .sq-forge__item--custom .sq-forge__cursor {
+    opacity: 1;
+  }
+  & .sq-forge__item[aria-pressed='true'],
+  & .sq-forge__item--custom {
+    background: var(--sq-violet-dim);
+    color: #fff;
+  }
+  & .sq-forge__item--custom {
+    color: var(--sq-gold);
+  }
+  & .sq-forge-toggle {
+    margin-left: auto;
+  }
+}
+
+@container sqforge (min-width: 620px) {
+  [data-theme='soulquest'] {
+    & .sq-forge__body {
+      grid-template-columns: minmax(0, 1fr) 290px;
+      align-items: start;
+    }
+    & .sq-forge__bands {
+      gap: 0 8px;
+    }
+    & .sq-stat__val {
+      font-size: 18px;
+    }
+    & .sq-stat__track {
+      width: 24px;
+    }
+    & .sq-stat__hz {
+      font-size: 9px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='soulquest'] {
+    & .sq-hero-heart svg {
+      transform: none;
+    }
   }
 }

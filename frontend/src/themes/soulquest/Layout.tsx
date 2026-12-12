@@ -1,6 +1,7 @@
 import type { KeyboardEvent, ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth, usePlayerControls } from '@/core/hooks';
+import { AudioUnlock } from './AudioUnlock';
 import { Say } from './Dialogue';
 import { DialogueDock, NextUp, NowCard } from './NowPlaying';
 import { Sprite } from './Pixel';
@@ -22,11 +23,7 @@ function onMenuKeys(e: KeyboardEvent<HTMLElement>) {
 
 function SideMenu() {
   return (
-    <nav
-      onKeyDown={onMenuKeys}
-      aria-label='Menu chính'
-      className='sq-menu'
-    >
+    <nav onKeyDown={onMenuKeys} aria-label='Menu chính' className='sq-menu'>
       {NAV.map((n) => (
         <NavLink key={n.to} to={n.to} className='sq-menu__item'>
           <Sprite name='heartRed' px={3} className='sq-menu__cursor' />
@@ -47,11 +44,7 @@ function SideMenu() {
 
 function BottomBar() {
   return (
-    <nav
-      onKeyDown={onMenuKeys}
-      aria-label='Menu chính'
-      className='sq-bar'
-    >
+    <nav onKeyDown={onMenuKeys} aria-label='Menu chính' className='sq-bar'>
       {NAV.map((n) => (
         <NavLink key={n.to} to={n.to} className='sq-bar__item'>
           <Sprite name='heartRed' px={2} className='sq-bar__cursor' />
@@ -121,7 +114,11 @@ export default function Layout({ children }: { children: ReactNode }) {
 
         <div className='sq-grid'>
           <aside className='sq-left'>
-            <Link to='/rooms' className='sq-bigtitle' aria-label='Listen Together'>
+            <Link
+              to='/rooms'
+              className='sq-bigtitle'
+              aria-label='Listen Together'
+            >
               <span>LISTEN</span>
               <span className='sq-bigtitle__hl'>TOGETHER</span>
             </Link>
@@ -148,6 +145,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
           <main className='sq-main' id='sq-main'>
             {!inRoom && <Stage size='compact' className='sq-main__band' />}
+            {!inRoom && <AudioUnlock className='sq-unlock--global' />}
             <div className='sq-page'>{children}</div>
             <DialogueDock />
           </main>

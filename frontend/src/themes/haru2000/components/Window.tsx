@@ -1,5 +1,6 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import {
+  Activity,
   Disc3,
   Folder,
   Heart,
@@ -11,8 +12,11 @@ import {
   Search,
   Settings,
   Sparkles,
+  SlidersVertical,
   Star,
+  TriangleAlert,
   Users,
+  Volume2,
   type LucideIcon,
 } from 'lucide-react';
 import { cx } from '../lib';
@@ -31,6 +35,10 @@ const ICONS = {
   sparkles: Sparkles,
   search: Search,
   plus: Plus,
+  eq: SlidersVertical,
+  wave: Activity,
+  alert: TriangleAlert,
+  volume: Volume2,
 } satisfies Record<string, LucideIcon>;
 
 export type WindowIcon = keyof typeof ICONS;
@@ -43,6 +51,8 @@ interface WindowProps {
   bodyClassName?: string;
   /** Minimize box really collapses the body. */
   collapsible?: boolean;
+  /** Start minimized (only with `collapsible`). */
+  defaultCollapsed?: boolean;
   /** Close box becomes a real button. */
   onClose?: () => void;
   /** Extra node rendered in the title bar, before the window boxes. */
@@ -60,13 +70,14 @@ export default function Window({
   className,
   bodyClassName,
   collapsible = false,
+  defaultCollapsed = false,
   onClose,
   actions,
   titleTag: Title = 'h2',
   style,
   children,
 }: WindowProps) {
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(collapsible && defaultCollapsed);
   const Icon = ICONS[icon];
 
   return (

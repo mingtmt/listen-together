@@ -1,5 +1,7 @@
 import { Check, LogOut, Minus, Plus } from 'lucide-react';
 import { useAuth, useBeat, useTheme } from '@/core/hooks';
+import BpmSource from '../components/BpmControls';
+import EqWindow from '../components/EqWindow';
 import { HeartSticker, PixelHeart } from '../components/Gadgets';
 import PageHero from '../components/PageHero';
 import Window from '../components/Window';
@@ -14,8 +16,11 @@ function BpmWindow() {
   return (
     <Window title='Nhịp tim (BPM)' icon='music'>
       <div className='h-stackform'>
+        <BpmSource />
         <div className='h-lcd h-bpm-lcd' aria-live='off'>
-          <span className='h-lcd-dim'>TEMPO</span>
+          <span className='h-lcd-dim'>
+            TEMPO · {beat.bpmSource === 'auto' ? 'AUTO' : 'MANUAL'}
+          </span>
           <b>{String(beat.bpm).padStart(3, '0')}</b>
           <PixelHeart
             key={beat.beat}
@@ -69,7 +74,9 @@ function BpmWindow() {
           </button>
         </div>
         <p className='h-muted'>
-          Nhịp mô phỏng dùng cho hiệu ứng sân khấu và thanh equalizer.
+          {beat.bpmSource === 'auto'
+            ? 'Tự động: nhịp được dò trực tiếp từ bài đang phát. Kéo thanh, gõ Tap hoặc nhập số để chuyển sang Thủ công.'
+            : 'Thủ công: nhịp do bạn đặt, dùng cho hiệu ứng sân khấu. Bấm Tự động để dò theo nhạc.'}
         </p>
       </div>
     </Window>
@@ -119,7 +126,8 @@ export default function Settings() {
         <BpmWindow />
       </div>
 
-      <div className='h-col-7'>
+      <div className='h-col-7 h-stack'>
+        <EqWindow />
         <Window title='Giao diện' icon='sparkles'>
           <div className='h-themes' role='group' aria-label='Chọn giao diện'>
             {themes.map((t) => {

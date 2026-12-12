@@ -1,38 +1,4 @@
-import { useBeat } from '@/core/hooks';
 import { cx, vars } from '../lib';
-
-/** Pixel equalizer; animation speed follows the BPM and only runs while playing. */
-export function EqBars({
-  count = 30,
-  className,
-}: {
-  count?: number;
-  className?: string;
-}) {
-  const { bpm, playing } = useBeat();
-  return (
-    <div
-      className={cx('h-eq', className)}
-      data-playing={playing}
-      style={vars({ '--bpm': bpm })}
-      aria-hidden='true'
-    >
-      {Array.from({ length: count }, (_, i) => {
-        const base = 28 + ((i * 37 + (i % 4) * 17) % 62);
-        return (
-          <i
-            key={i}
-            style={vars({
-              '--base': `${base}%`,
-              '--mult': 1 + (i % 3) * 0.5,
-              '--delay': `${-((i * 131) % 900)}ms`,
-            })}
-          />
-        );
-      })}
-    </div>
-  );
-}
 
 /** Segmented pink progress bar ("07/10"). */
 export function SegBar({

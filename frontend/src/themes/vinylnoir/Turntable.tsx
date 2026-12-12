@@ -1,5 +1,5 @@
-import type { CSSProperties } from 'react';
-import { useBeat } from '@/core/hooks';
+import { useEffect, useRef, type CSSProperties } from 'react';
+import { useBeat, useSpectrum } from '@/core/hooks';
 
 /** The vinyl itself: grooves, a label showing the sleeve art, a spindle hole. */
 export function Record({
@@ -31,6 +31,23 @@ function BeatRing() {
   return <span key={beat} className='vn-tt__ring' aria-hidden />;
 }
 
+/** Real bass drives a soft vermilion halo through a CSS variable (no re-render). */
+function BassHalo() {
+  const ref = useRef<HTMLSpanElement>(null);
+  const spectrum = useSpectrum({ bins: 8 });
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return spectrum.subscribe((f) => {
+      el.style.setProperty(
+        '--bass',
+        (f.real ? f.bass : f.bass * 0.5).toFixed(3)
+      );
+    });
+  }, [spectrum]);
+  return <span ref={ref} className='vn-tt__halo' aria-hidden />;
+}
+
 interface Props {
   /** Any CSS length (platter diameter), e.g. `104px` or `min(66vw, 46vh)`. */
   size: string;
@@ -55,6 +72,7 @@ export default function Turntable({
       aria-hidden
     >
       <div className='vn-tt__platter'>
+        {playing && <BassHalo />}
         {playing && <BeatRing />}
         <Record thumb={thumb} spinning={playing} />
         <span className='vn-tt__sheen' />

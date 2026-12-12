@@ -23,3 +23,10 @@ export {
   type SfxMeta,
 } from './chill/catalogue';
 export { BEAT_FX, type BeatFxMeta } from './fx/catalogue';
+export {
+  VIZ_STYLES,
+  DEFAULT_VIZ,
+  useChillViz,
+  type VizStyle,
+  type VizStyleMeta,
+} from './chill/vizStore';

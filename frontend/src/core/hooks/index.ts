@@ -9,6 +9,13 @@ export { useTheme } from './useTheme';
 export { useBreakpoint, type Breakpoint } from './useBreakpoint';
 export { usePlayerControls } from './usePlayerControls';
 export { useBeat } from './useBeat';
+export { useEqualizer, type EqBand } from './useEqualizer';
+export {
+  useSpectrum,
+  type SpectrumFrame,
+  type SpectrumOptions,
+} from './useSpectrum';
+export { useAudioUnlock } from './useAudioUnlock';
 export { formatTime } from '@/utils';
 export { thumbnailUrl } from '@/services/youtubeService';
 export { ServiceError } from '@/services/errors';

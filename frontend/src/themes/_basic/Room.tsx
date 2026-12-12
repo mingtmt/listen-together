@@ -11,7 +11,10 @@ import {
 } from '@/core/hooks';
 import { BeatFxLayer, ChillView, StageView } from '@/experiences';
 import type { RoomMode } from '@/types';
-import { btn, btnGhost, card, input } from './styles';
+import AudioUnlockPrompt from './AudioUnlockPrompt';
+import EqPanel from './EqPanel';
+import SpectrumBars from './SpectrumBars';
+import { btn, btnGhost, card, errorBox, input } from './styles';
 
 const MODES: { id: RoomMode; label: string }[] = [
   { id: 'classic', label: 'Cổ điển' },
@@ -31,6 +34,9 @@ export default function Room() {
 
   return (
     <div className='flex flex-col gap-4'>
+      <AudioUnlockPrompt />
+      {player.trackError && <p className={errorBox}>{player.trackError}</p>}
+
       <div className={`${card} flex flex-wrap items-center gap-3`}>
         <div className='min-w-0 flex-1'>
           <h1 className='truncate text-xl font-bold'>
@@ -83,6 +89,15 @@ export default function Room() {
             <button className={btnGhost} onClick={beat.tapTempo}>
               Tap
             </button>
+            <button
+              className={btnGhost}
+              onClick={() =>
+                beat.setBpmSource(beat.bpmSource === 'auto' ? 'manual' : 'auto')
+              }
+              title='Tự động: nhịp lấy từ âm thanh thật'
+            >
+              Nhịp: {beat.bpmSource === 'auto' ? 'tự động' : 'thủ công'}
+            </button>
           </>
         )}
       </div>
@@ -95,6 +110,9 @@ export default function Room() {
           </Suspense>
         </div>
       )}
+
+      <SpectrumBars />
+      <EqPanel />
 
       <section className={card}>
         <div className='mb-3 flex items-center justify-between'>

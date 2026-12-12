@@ -31,7 +31,14 @@ export const rainWindow: WallpaperFactory = (seed) => {
   let H = 1;
   let u = 1;
   let bg: HTMLCanvasElement = offscreen(1, 1)[0];
-  const COLORS = ['255,179,71', '255,122,89', '110,201,255', '255,209,102', '255,79,154', '170,140,255'];
+  const COLORS = [
+    '255,179,71',
+    '255,122,89',
+    '110,201,255',
+    '255,209,102',
+    '255,79,154',
+    '170,140,255',
+  ];
   const bokeh = Array.from({ length: 52 }, () => ({
     x: rng(),
     y: 0.38 + rng() * 0.55,
@@ -88,7 +95,13 @@ export const rainWindow: WallpaperFactory = (seed) => {
         // lit windows
         g.fillStyle = 'rgba(255,200,120,0.55)';
         for (let i = 0; i < bh / (2.2 * u); i++) {
-          if (r2() > 0.72) g.fillRect(x + r2() * (bw - u), h * 0.78 - bh + i * 2.2 * u, 0.6 * u, 0.9 * u);
+          if (r2() > 0.72)
+            g.fillRect(
+              x + r2() * (bw - u),
+              h * 0.78 - bh + i * 2.2 * u,
+              0.6 * u,
+              0.9 * u
+            );
         }
         x += bw + r2() * 2 * u;
       }
@@ -102,13 +115,15 @@ export const rainWindow: WallpaperFactory = (seed) => {
     },
     draw(ctx: Ctx, f) {
       const { t, dt } = f;
+      const au = f.audio;
       ctx.drawImage(bg, 0, 0);
 
-      // Bokeh city lights.
+      // Bokeh city lights: brighter with the loudness, swelling with the bass.
       ctx.globalCompositeOperation = 'lighter';
       for (const b of bokeh) {
-        const tw = 0.7 + 0.3 * Math.sin(t * b.sp + b.ph);
-        const r = b.r * u * (1 + f.energy * 0.12);
+        const tw =
+          (0.7 + 0.3 * Math.sin(t * b.sp + b.ph)) * (1 + au.level * 0.7);
+        const r = b.r * u * (1 + f.energy * 0.12 + au.bass * 0.12);
         const x = b.x * W;
         const y = b.y * H;
         const g = ctx.createRadialGradient(x, y, 0, x, y, r);
@@ -123,17 +138,18 @@ export const rainWindow: WallpaperFactory = (seed) => {
       }
       ctx.globalCompositeOperation = 'source-over';
 
-      // Rain falling outside.
+      // Rain falling outside: heavier and faster when the music is loud.
       ctx.lineWidth = Math.max(1, u * 0.12);
+      const rainK = 1 + au.level * 0.9;
       for (const s of streaks) {
-        s.y += (s.v * u * dt) / H;
+        s.y += (s.v * u * dt * rainK) / H;
         if (s.y > 1.05) {
           s.y = -0.05;
           s.x = rng();
         }
         const x = s.x * W + s.y * W * 0.04;
         const y = s.y * H;
-        ctx.strokeStyle = `rgba(180,210,255,${s.a})`;
+        ctx.strokeStyle = `rgba(180,210,255,${Math.min(0.5, s.a * (1 + au.level * 1.3))})`;
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x - s.l * u * 0.08, y - s.l * u);
@@ -143,7 +159,7 @@ export const rainWindow: WallpaperFactory = (seed) => {
       // Glass drops.
       for (const d of drops) {
         if (d.left > 0) {
-          const step = d.v * dt;
+          const step = d.v * dt * (1 + au.level * 0.5);
           d.y += step;
           d.x += Math.sin(d.y * 0.05) * 0.15;
           d.left -= step;
@@ -168,7 +184,14 @@ export const rainWindow: WallpaperFactory = (seed) => {
           ctx.lineTo(d.x, d.y);
           ctx.stroke();
         }
-        const g = ctx.createRadialGradient(d.x - d.r * 0.3, d.y - d.r * 0.4, 0, d.x, d.y, d.r * 1.2);
+        const g = ctx.createRadialGradient(
+          d.x - d.r * 0.3,
+          d.y - d.r * 0.4,
+          0,
+          d.x,
+          d.y,
+          d.r * 1.2
+        );
         g.addColorStop(0, 'rgba(255,255,255,0.55)');
         g.addColorStop(0.35, 'rgba(190,215,255,0.16)');
         g.addColorStop(1, 'rgba(10,20,40,0.35)');
@@ -210,16 +233,36 @@ export const lofiRoom: WallpaperFactory = (seed) => {
   let ox = 0;
   let vx0 = 0;
   let vx1 = 160;
-  const stars = Array.from({ length: 46 }, () => ({ x: 52 + rng() * 56, y: 8 + rng() * 34, p: rng() * 6.28, sp: 0.5 + rng() * 2 }));
+  const stars = Array.from({ length: 46 }, () => ({
+    x: 52 + rng() * 56,
+    y: 8 + rng() * 34,
+    p: rng() * 6.28,
+    sp: 0.5 + rng() * 2,
+  }));
   const books = (() => {
     const out: { x: number; y: number; w: number; h: number; c: string }[] = [];
-    const pal = ['#c2410c', '#7c3aed', '#0f766e', '#be123c', '#ca8a04', '#1d4ed8', '#a16207', '#9d174d'];
+    const pal = [
+      '#c2410c',
+      '#7c3aed',
+      '#0f766e',
+      '#be123c',
+      '#ca8a04',
+      '#1d4ed8',
+      '#a16207',
+      '#9d174d',
+    ];
     for (let row = 0; row < 3; row++) {
       let x = 10;
       while (x < 35) {
         const w = 1.6 + rng() * 1.8;
         const h = 6 + rng() * 5;
-        out.push({ x, y: 25 + row * 14 + (11 - h), w, h, c: pal[Math.floor(rng() * pal.length)] });
+        out.push({
+          x,
+          y: 25 + row * 14 + (11 - h),
+          w,
+          h,
+          c: pal[Math.floor(rng() * pal.length)],
+        });
         x += w + 0.2;
       }
     }
@@ -245,10 +288,13 @@ export const lofiRoom: WallpaperFactory = (seed) => {
       const top = -(H - 90 * s) / 2 / s - 2;
       const bot = 92 + (H - 90 * s) / 2 / s;
       const flick = 1 + noise1(t * 7, 3) * 0.05;
-      const pulse = f.energy * 0.12;
+      const pulse = f.energy * 0.12 + f.audio.bass * 0.1;
 
       // Wall.
-      ctx.fillStyle = linear(ctx, 0, top, 0, 64, [[0, '#1b1233'], [1, '#3a2358']]);
+      ctx.fillStyle = linear(ctx, 0, top, 0, 64, [
+        [0, '#1b1233'],
+        [1, '#3a2358'],
+      ]);
       ctx.fillRect(vx0, top, vx1 - vx0, 64 - top);
 
       // String lights.
@@ -266,7 +312,11 @@ export const lofiRoom: WallpaperFactory = (seed) => {
       ctx.save();
       roundRect(ctx, 52, 6, 56, 40, 1);
       ctx.clip();
-      ctx.fillStyle = linear(ctx, 0, 6, 0, 46, [[0, '#070a24'], [0.6, '#1a1f52'], [1, '#3b2f6b']]);
+      ctx.fillStyle = linear(ctx, 0, 6, 0, 46, [
+        [0, '#070a24'],
+        [0.6, '#1a1f52'],
+        [1, '#3b2f6b'],
+      ]);
       ctx.fillRect(52, 6, 56, 40);
       for (const st of stars) {
         const a = 0.35 + 0.65 * Math.abs(Math.sin(t * st.sp + st.p));
@@ -317,7 +367,12 @@ export const lofiRoom: WallpaperFactory = (seed) => {
         ctx.beginPath();
         ctx.moveTo(x0, 5);
         ctx.lineTo(x0 + side * -1 * -9, 5);
-        ctx.quadraticCurveTo(x0 + side * 4 + sway, 25, x0 + side * 7 + sway, 47);
+        ctx.quadraticCurveTo(
+          x0 + side * 4 + sway,
+          25,
+          x0 + side * 7 + sway,
+          47
+        );
         ctx.lineTo(x0 - side * 1, 47);
         ctx.closePath();
         ctx.fill();
@@ -343,14 +398,22 @@ export const lofiRoom: WallpaperFactory = (seed) => {
       for (let i = -2; i <= 2; i++) {
         ctx.beginPath();
         ctx.moveTo(14.5, 17);
-        ctx.quadraticCurveTo(14.5 + i * 2 + lean, 12, 14.5 + i * 3.5 + lean * 1.5, 9 + Math.abs(i));
+        ctx.quadraticCurveTo(
+          14.5 + i * 2 + lean,
+          12,
+          14.5 + i * 3.5 + lean * 1.5,
+          9 + Math.abs(i)
+        );
         ctx.stroke();
       }
 
       // Poster.
       ctx.fillStyle = '#e9d5ff';
       ctx.fillRect(122, 14, 20, 26);
-      ctx.fillStyle = linear(ctx, 0, 16, 0, 38, [[0, '#f9a8d4'], [1, '#6d28d9']]);
+      ctx.fillStyle = linear(ctx, 0, 16, 0, 38, [
+        [0, '#f9a8d4'],
+        [1, '#6d28d9'],
+      ]);
       ctx.fillRect(123.5, 15.5, 17, 23);
       ctx.fillStyle = '#fde68a';
       ctx.beginPath();
@@ -358,7 +421,10 @@ export const lofiRoom: WallpaperFactory = (seed) => {
       ctx.fill();
 
       // Desk.
-      ctx.fillStyle = linear(ctx, 0, 64, 0, 70, [[0, '#7c4a2a'], [1, '#4a2a18']]);
+      ctx.fillStyle = linear(ctx, 0, 64, 0, 70, [
+        [0, '#7c4a2a'],
+        [1, '#4a2a18'],
+      ]);
       ctx.fillRect(vx0, 64, vx1 - vx0, 6);
       ctx.fillStyle = '#2b180f';
       ctx.fillRect(vx0, 70, vx1 - vx0, bot - 70);
@@ -406,9 +472,13 @@ export const lofiRoom: WallpaperFactory = (seed) => {
       ctx.fill();
       ctx.fillStyle = '#0b1230';
       ctx.fillRect(67.5, 48.5, 27, 13.5);
+      const live = f.audio.level > 0.02;
       for (let i = 0; i < 12; i++) {
         const base = 0.25 + 0.5 * Math.abs(noise1(t * 1.4 + i * 1.7, i));
-        const hgt = (base + f.energy * 0.5 * ((i * 37) % 5) / 5) * 11;
+        // The laptop screen shows the real spectrum when audio is live.
+        const hgt = live
+          ? (0.1 + 0.9 * f.audio.bins[i + 2]) * 11
+          : (base + (f.energy * 0.5 * ((i * 37) % 5)) / 5) * 11;
         ctx.fillStyle = `hsl(${190 + i * 9},80%,62%)`;
         ctx.fillRect(68.8 + i * 2.1, 61.5 - hgt, 1.4, hgt);
       }
@@ -432,7 +502,12 @@ export const lofiRoom: WallpaperFactory = (seed) => {
       puffClock += dt;
       if (puffClock > 0.28) {
         puffClock = 0;
-        puffs.push({ x: 109.5 + (rng() - 0.5) * 2, y: 57, a: 0.5, ph: rng() * 6 });
+        puffs.push({
+          x: 109.5 + (rng() - 0.5) * 2,
+          y: 57,
+          a: 0.5,
+          ph: rng() * 6,
+        });
       }
       for (let i = puffs.length - 1; i >= 0; i--) {
         const p = puffs[i];
@@ -477,13 +552,25 @@ export const lofiRoom: WallpaperFactory = (seed) => {
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(7, -2);
-      ctx.quadraticCurveTo(12 + Math.sin(t * 0.9) * 1.2, 0, 10, -5 + Math.sin(t * 0.9));
+      ctx.quadraticCurveTo(
+        12 + Math.sin(t * 0.9) * 1.2,
+        0,
+        10,
+        -5 + Math.sin(t * 0.9)
+      );
       ctx.stroke();
       ctx.restore();
 
       // Soft vignette.
       ctx.restore();
-      const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+      const vg = ctx.createRadialGradient(
+        W / 2,
+        H / 2,
+        Math.min(W, H) * 0.35,
+        W / 2,
+        H / 2,
+        Math.max(W, H) * 0.75
+      );
       vg.addColorStop(0, 'rgba(0,0,0,0)');
       vg.addColorStop(1, 'rgba(8,4,20,0.55)');
       ctx.fillStyle = vg;
@@ -512,12 +599,44 @@ export const aurora: WallpaperFactory = (seed) => {
     p: rng() * 6.28,
     sp: 0.6 + rng() * 2.5,
   }));
-  const shooters: { x: number; y: number; vx: number; vy: number; life: number; max: number }[] = [];
+  const shooters: {
+    x: number;
+    y: number;
+    vx: number;
+    vy: number;
+    life: number;
+    max: number;
+  }[] = [];
   let nextShot = 2;
+  let auT = 5; // aurora clock: runs faster with the mid frequencies
   const ribbons = [
-    { c: [60, 255, 170], base: 0.34, amp: 0.07, k: 3.1, sp: 0.18, h: 0.34, ph: 0 },
-    { c: [90, 200, 255], base: 0.38, amp: 0.06, k: 4.3, sp: -0.13, h: 0.28, ph: 2 },
-    { c: [190, 120, 255], base: 0.3, amp: 0.09, k: 2.2, sp: 0.1, h: 0.3, ph: 4 },
+    {
+      c: [60, 255, 170],
+      base: 0.34,
+      amp: 0.07,
+      k: 3.1,
+      sp: 0.18,
+      h: 0.34,
+      ph: 0,
+    },
+    {
+      c: [90, 200, 255],
+      base: 0.38,
+      amp: 0.06,
+      k: 4.3,
+      sp: -0.13,
+      h: 0.28,
+      ph: 2,
+    },
+    {
+      c: [190, 120, 255],
+      base: 0.3,
+      amp: 0.09,
+      k: 2.2,
+      sp: 0.1,
+      h: 0.3,
+      ph: 4,
+    },
   ];
 
   return {
@@ -527,7 +646,11 @@ export const aurora: WallpaperFactory = (seed) => {
       u = Math.min(w, h * 1.6) / 100;
       [sky] = offscreen(w, h);
       const sg = sky.getContext('2d')!;
-      sg.fillStyle = linear(sg, 0, 0, 0, h, [[0, '#01030c'], [0.6, '#08122a'], [1, '#12274a']]);
+      sg.fillStyle = linear(sg, 0, 0, 0, h, [
+        [0, '#01030c'],
+        [0.6, '#08122a'],
+        [1, '#12274a'],
+      ]);
       sg.fillRect(0, 0, w, h);
       // Milky way band.
       sg.save();
@@ -544,12 +667,20 @@ export const aurora: WallpaperFactory = (seed) => {
       [land] = offscreen(w, h);
       const lg = land.getContext('2d')!;
       const r2 = createRng(seed + 9);
-      const layer = (baseY: number, amp: number, col: string, rough: number) => {
+      const layer = (
+        baseY: number,
+        amp: number,
+        col: string,
+        rough: number
+      ) => {
         lg.fillStyle = col;
         lg.beginPath();
         lg.moveTo(0, h);
         for (let x = 0; x <= w; x += 6) {
-          const y = baseY + noise1(x / (w * rough), seed) * amp + noise1(x / (w * rough * 0.25), seed + 2) * amp * 0.3;
+          const y =
+            baseY +
+            noise1(x / (w * rough), seed) * amp +
+            noise1(x / (w * rough * 0.25), seed + 2) * amp * 0.3;
           lg.lineTo(x, y);
         }
         lg.lineTo(w, h);
@@ -574,9 +705,12 @@ export const aurora: WallpaperFactory = (seed) => {
     },
     draw(ctx: Ctx, f) {
       const { t, dt } = f;
+      auT += dt * (1 + f.audio.mid * 2.2);
       ctx.drawImage(sky, 0, 0);
       for (const s of stars) {
-        const a = 0.25 + 0.75 * Math.abs(Math.sin(t * s.sp + s.p));
+        const a =
+          (0.25 + 0.75 * Math.abs(Math.sin(t * s.sp + s.p))) *
+          (1 + f.audio.treble * 0.4);
         ctx.fillStyle = `rgba(255,255,255,${a})`;
         const r = Math.max(1, s.r * u * 0.2);
         ctx.fillRect(s.x * W, s.y * H, r, r);
@@ -587,15 +721,16 @@ export const aurora: WallpaperFactory = (seed) => {
       const ah = au.height;
       auCtx.clearRect(0, 0, aw, ah);
       auCtx.globalCompositeOperation = 'lighter';
-      const boost = 1 + f.energy * 0.25;
+      const boost = 1 + f.energy * 0.25 + f.audio.level * 0.45;
       for (const r of ribbons) {
         for (let x = 0; x < aw; x += 2) {
           const nx = x / aw;
           const wave =
-            Math.sin(nx * r.k * 6.28 + t * r.sp * 3 + r.ph) * 0.5 +
-            noise1(nx * 6 + t * 0.2, r.ph) * 0.5;
+            Math.sin(nx * r.k * 6.28 + auT * r.sp * 3 + r.ph) * 0.5 +
+            noise1(nx * 6 + auT * 0.2, r.ph) * 0.5;
           const bottom = ah * (r.base + wave * r.amp + 0.25);
-          const height = ah * r.h * (0.7 + 0.5 * Math.sin(nx * 9 + t * 0.4 + r.ph));
+          const height =
+            ah * r.h * (0.7 + 0.5 * Math.sin(nx * 9 + auT * 0.4 + r.ph));
           const g = auCtx.createLinearGradient(0, bottom - height, 0, bottom);
           const c = r.c;
           g.addColorStop(0, `rgba(${c[0]},${c[1]},${c[2]},0)`);
@@ -617,7 +752,14 @@ export const aurora: WallpaperFactory = (seed) => {
         nextShot = 2.5 + rng() * 6;
         const ang = 0.35 + rng() * 0.4;
         const speed = (60 + rng() * 40) * u;
-        shooters.push({ x: (0.2 + rng() * 0.8) * W, y: rng() * H * 0.35, vx: -Math.cos(ang) * speed, vy: Math.sin(ang) * speed, life: 0, max: 0.9 + rng() * 0.6 });
+        shooters.push({
+          x: (0.2 + rng() * 0.8) * W,
+          y: rng() * H * 0.35,
+          vx: -Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          life: 0,
+          max: 0.9 + rng() * 0.6,
+        });
       }
       for (let i = shooters.length - 1; i >= 0; i--) {
         const s = shooters[i];
@@ -632,7 +774,12 @@ export const aurora: WallpaperFactory = (seed) => {
         const tl = 14 * u;
         const nx = -s.vx / Math.hypot(s.vx, s.vy);
         const ny = -s.vy / Math.hypot(s.vx, s.vy);
-        const g = ctx.createLinearGradient(s.x, s.y, s.x + nx * tl, s.y + ny * tl);
+        const g = ctx.createLinearGradient(
+          s.x,
+          s.y,
+          s.x + nx * tl,
+          s.y + ny * tl
+        );
         g.addColorStop(0, `rgba(255,255,255,${k})`);
         g.addColorStop(1, 'rgba(160,200,255,0)');
         ctx.strokeStyle = g;

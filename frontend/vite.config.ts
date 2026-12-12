@@ -12,6 +12,7 @@ export default defineConfig({
     allowedHosts: ['.trycloudflare.com'],
     proxy: {
       '/socket.io': { target: 'http://localhost:3000', ws: true },
+      '/audio': { target: 'http://localhost:3000' },
       '/rooms': {
         target: 'http://localhost:3000',
         // Page loads of the /rooms route get the SPA, API calls go through.

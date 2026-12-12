@@ -1,5 +1,13 @@
 import { createRng } from '../shared/seed';
-import { glow, linear, noise1, offscreen, wrap, type Ctx, type WallpaperFactory } from './draw';
+import {
+  glow,
+  linear,
+  noise1,
+  offscreen,
+  wrap,
+  type Ctx,
+  type WallpaperFactory,
+} from './draw';
 
 /* ------------------------------------------------------------------ */
 /* 4. Ocean sunset                                                     */
@@ -26,7 +34,12 @@ export const oceanSunset: WallpaperFactory = (seed) => {
     p: rng() * 6 + i,
     s: 0.6 + rng() * 0.7,
   }));
-  const glints = Array.from({ length: 70 }, () => ({ k: rng(), j: rng(), p: rng() * 6.28, sp: 1 + rng() * 3 }));
+  const glints = Array.from({ length: 70 }, () => ({
+    k: rng(),
+    j: rng(),
+    p: rng() * 6.28,
+    sp: 1 + rng() * 3,
+  }));
 
   return {
     resize(w, h) {
@@ -49,10 +62,18 @@ export const oceanSunset: WallpaperFactory = (seed) => {
       const hy = H * 0.56;
       const sunX = W * 0.5;
       ctx.drawImage(sky, 0, 0);
-      const pulse = 1 + f.energy * 0.05;
+      const pulse = 1 + f.energy * 0.05 + f.audio.level * 0.05;
 
       ctx.globalCompositeOperation = 'lighter';
-      glow(ctx, sunX, hy, Math.max(W, H) * 0.55 * pulse, '255,150,80', 0.35, 0.2);
+      glow(
+        ctx,
+        sunX,
+        hy,
+        Math.max(W, H) * 0.55 * pulse,
+        '255,150,80',
+        0.35,
+        0.2
+      );
       glow(ctx, sunX, hy, 18 * u * pulse, '255,230,160', 0.9, 0.5);
       ctx.globalCompositeOperation = 'source-over';
       ctx.fillStyle = '#fff1c0';
@@ -82,13 +103,27 @@ export const oceanSunset: WallpaperFactory = (seed) => {
         const flap = Math.sin(t * 6 + b.p) * 1.2 * b.s;
         ctx.beginPath();
         ctx.moveTo(x * W - 2.2 * u * b.s, y * H - flap * u);
-        ctx.quadraticCurveTo(x * W - 1 * u * b.s, y * H - 0.6 * u * b.s, x * W, y * H);
-        ctx.quadraticCurveTo(x * W + 1 * u * b.s, y * H - 0.6 * u * b.s, x * W + 2.2 * u * b.s, y * H - flap * u);
+        ctx.quadraticCurveTo(
+          x * W - 1 * u * b.s,
+          y * H - 0.6 * u * b.s,
+          x * W,
+          y * H
+        );
+        ctx.quadraticCurveTo(
+          x * W + 1 * u * b.s,
+          y * H - 0.6 * u * b.s,
+          x * W + 2.2 * u * b.s,
+          y * H - flap * u
+        );
         ctx.stroke();
       }
 
       // Sea base.
-      ctx.fillStyle = linear(ctx, 0, hy, 0, H, [[0, '#ff9a62'], [0.18, '#8c3a6b'], [1, '#1a1040']]);
+      ctx.fillStyle = linear(ctx, 0, hy, 0, H, [
+        [0, '#ff9a62'],
+        [0.18, '#8c3a6b'],
+        [1, '#1a1040'],
+      ]);
       ctx.fillRect(0, hy, W, H - hy);
 
       // Sun glints.
@@ -97,10 +132,21 @@ export const oceanSunset: WallpaperFactory = (seed) => {
         const depth = g.k ** 1.4;
         const y = hy + depth * (H - hy);
         const spread = (0.02 + depth * 0.18) * W;
-        const x = sunX + (g.j - 0.5) * spread * 2 + Math.sin(t * g.sp + g.p) * 3 * u * depth;
-        const a = (0.15 + 0.6 * Math.abs(Math.sin(t * g.sp + g.p))) * (1 - depth * 0.55);
+        const x =
+          sunX +
+          (g.j - 0.5) * spread * 2 +
+          Math.sin(t * g.sp + g.p) * 3 * u * depth;
+        const a =
+          (0.15 + 0.6 * Math.abs(Math.sin(t * g.sp + g.p))) *
+          (1 - depth * 0.55) *
+          (1 + f.audio.treble * 0.7);
         ctx.fillStyle = `rgba(255,220,150,${a})`;
-        ctx.fillRect(x, y, (1.5 + depth * 8) * u, Math.max(1, u * 0.18 * (0.5 + depth)));
+        ctx.fillRect(
+          x,
+          y,
+          (1.5 + depth * 8) * u,
+          Math.max(1, u * 0.18 * (0.5 + depth))
+        );
       }
       ctx.globalCompositeOperation = 'source-over';
 
@@ -113,7 +159,7 @@ export const oceanSunset: WallpaperFactory = (seed) => {
         { y: 0.97, amp: 0.04, k: 3, sp: 1.3, col: 'rgba(12,14,54,0.95)' },
       ];
       layers.forEach((l, i) => {
-        const swell = 1 + f.energy * 0.12;
+        const swell = 1 + f.energy * 0.12 + f.audio.bass * 0.3;
         ctx.fillStyle = l.col;
         ctx.beginPath();
         ctx.moveTo(0, H);
@@ -121,7 +167,11 @@ export const oceanSunset: WallpaperFactory = (seed) => {
           const nx = x / W;
           const y =
             H * l.y +
-            (Math.sin(nx * l.k * 3 + t * l.sp + i) * 0.6 + Math.sin(nx * l.k * 5.3 - t * l.sp * 1.4) * 0.4) * H * l.amp * swell;
+            (Math.sin(nx * l.k * 3 + t * l.sp + i) * 0.6 +
+              Math.sin(nx * l.k * 5.3 - t * l.sp * 1.4) * 0.4) *
+              H *
+              l.amp *
+              swell;
           ctx.lineTo(x, y);
         }
         ctx.lineTo(W, H);
@@ -134,7 +184,11 @@ export const oceanSunset: WallpaperFactory = (seed) => {
             const nx = x / W;
             const y =
               H * l.y +
-              (Math.sin(nx * l.k * 3 + t * l.sp + i) * 0.6 + Math.sin(nx * l.k * 5.3 - t * l.sp * 1.4) * 0.4) * H * l.amp * swell;
+              (Math.sin(nx * l.k * 3 + t * l.sp + i) * 0.6 +
+                Math.sin(nx * l.k * 5.3 - t * l.sp * 1.4) * 0.4) *
+                H *
+                l.amp *
+                swell;
             if (x === 0) ctx.moveTo(x, y);
             else ctx.lineTo(x, y);
           }
@@ -213,7 +267,10 @@ export const fireplace: WallpaperFactory = (seed) => {
       // Mantel.
       const mw = fw + 22 * u;
       const mx = w / 2 - mw / 2;
-      g.fillStyle = linear(g, 0, h * 0.18, 0, h * 0.18 + 5 * u, [[0, '#6b4226'], [1, '#3b2214']]);
+      g.fillStyle = linear(g, 0, h * 0.18, 0, h * 0.18 + 5 * u, [
+        [0, '#6b4226'],
+        [1, '#3b2214'],
+      ]);
       g.fillRect(mx - 3 * u, h * 0.18, mw + 6 * u, 4.5 * u);
       // Opening frame (stone) + dark interior.
       g.fillStyle = '#2a1a14';
@@ -235,12 +292,23 @@ export const fireplace: WallpaperFactory = (seed) => {
       // Frame on the mantel.
       g.fillStyle = '#3b2a1a';
       g.fillRect(w / 2 - 6 * u, h * 0.18 - 12 * u, 12 * u, 11 * u);
-      g.fillStyle = linear(g, 0, h * 0.18 - 11 * u, 0, h * 0.18 - 2 * u, [[0, '#6b3a5a'], [1, '#c2603a']]);
+      g.fillStyle = linear(g, 0, h * 0.18 - 11 * u, 0, h * 0.18 - 2 * u, [
+        [0, '#6b3a5a'],
+        [1, '#c2603a'],
+      ]);
       g.fillRect(w / 2 - 5 * u, h * 0.18 - 11 * u, 10 * u, 9 * u);
       // Logs.
       g.fillStyle = '#2a140a';
       g.beginPath();
-      g.ellipse(fx - fw * 0.12, fy + 2 * u, fw * 0.3, 3.2 * u, -0.08, 0, 6.2832);
+      g.ellipse(
+        fx - fw * 0.12,
+        fy + 2 * u,
+        fw * 0.3,
+        3.2 * u,
+        -0.08,
+        0,
+        6.2832
+      );
       g.fill();
       g.beginPath();
       g.ellipse(fx + fw * 0.14, fy + 1 * u, fw * 0.28, 3 * u, 0.1, 0, 6.2832);
@@ -249,13 +317,19 @@ export const fireplace: WallpaperFactory = (seed) => {
     draw(ctx: Ctx, f) {
       const { t, dt } = f;
       ctx.drawImage(wall, 0, 0);
-      const flick = 0.85 + 0.15 * noise1(t * 6, 7) + f.energy * 0.12;
+      const au = f.audio;
+      // The fire flickers with the bass.
+      const flick =
+        0.85 +
+        (0.15 + au.bass * 0.15) * noise1(t * (6 + au.bass * 6), 7) +
+        f.energy * 0.12 +
+        au.bass * 0.22;
 
       // Coal bed glow.
       ctx.globalCompositeOperation = 'lighter';
       glow(ctx, fx, fy + 1 * u, fw * 0.45, '255,80,20', 0.45 * flick);
 
-      const rate = (50 + f.energy * 36) * dt * f.motion;
+      const rate = (50 + f.energy * 36 + au.bass * 55) * dt * f.motion;
       let n = rate;
       while (n > 0) {
         if (n >= 1 || rng() < n) spawn(1);
@@ -274,13 +348,22 @@ export const fireplace: WallpaperFactory = (seed) => {
         p.y += p.vy * dt;
         const r = p.r * (1 - k * 0.75) * (1 + f.energy * 0.15);
         // yellow-white core -> orange -> red.
-        const rgb = k < 0.2 ? '255,210,110' : k < 0.55 ? '255,130,30' : '200,40,15';
+        const rgb =
+          k < 0.2 ? '255,210,110' : k < 0.55 ? '255,130,30' : '200,40,15';
         glow(ctx, p.x, p.y, r * 2, rgb, (1 - k) * 0.42, 0.3);
       }
 
       // Embers.
-      if (rng() < 12 * dt * f.motion) {
-        embers.push({ x: fx + (rng() - 0.5) * fw * 0.5, y: fy - 4 * u, vx: (rng() - 0.5) * 6 * u, vy: -(10 + rng() * 22) * u, life: 0, max: 2 + rng() * 3, r: (0.2 + rng() * 0.4) * u });
+      if (rng() < (12 + au.level * 14) * dt * f.motion) {
+        embers.push({
+          x: fx + (rng() - 0.5) * fw * 0.5,
+          y: fy - 4 * u,
+          vx: (rng() - 0.5) * 6 * u,
+          vy: -(10 + rng() * 22) * u,
+          life: 0,
+          max: 2 + rng() * 3,
+          r: (0.2 + rng() * 0.4) * u,
+        });
       }
       for (let i = embers.length - 1; i >= 0; i--) {
         const p = embers[i];
@@ -297,20 +380,35 @@ export const fireplace: WallpaperFactory = (seed) => {
       }
 
       // Room lit by the fire.
-      glow(ctx, fx, fy - 8 * u, Math.max(W, H) * 0.8, '255,110,40', 0.2 * flick, 0.25);
+      glow(
+        ctx,
+        fx,
+        fy - 8 * u,
+        Math.max(W, H) * 0.8,
+        '255,110,40',
+        0.2 * flick,
+        0.25
+      );
       ctx.globalCompositeOperation = 'source-over';
 
       // Candle flames.
       ctx.globalCompositeOperation = 'lighter';
       for (const dx of [-fw * 0.42, fw * 0.42]) {
         const cy = H * 0.18 - 8.4 * u;
-        const fl = 0.7 + 0.3 * noise1(t * 8 + dx, 2);
+        const fl = 0.7 + 0.3 * noise1(t * 8 + dx, 2) + au.treble * 0.2;
         glow(ctx, W / 2 + dx, cy, 6 * u * fl, '255,200,100', 0.7);
       }
       ctx.globalCompositeOperation = 'source-over';
 
       // Vignette.
-      const vg = ctx.createRadialGradient(W / 2, H * 0.6, Math.min(W, H) * 0.25, W / 2, H * 0.6, Math.max(W, H) * 0.75);
+      const vg = ctx.createRadialGradient(
+        W / 2,
+        H * 0.6,
+        Math.min(W, H) * 0.25,
+        W / 2,
+        H * 0.6,
+        Math.max(W, H) * 0.75
+      );
       vg.addColorStop(0, 'rgba(0,0,0,0)');
       vg.addColorStop(1, 'rgba(8,2,0,0.7)');
       ctx.fillStyle = vg;
@@ -329,7 +427,17 @@ export const sakura: WallpaperFactory = (seed) => {
   let H = 1;
   let u = 1;
   let scene: HTMLCanvasElement = offscreen(1, 1)[0];
-  type Petal = { x: number; y: number; s: number; rot: number; vr: number; vy: number; ph: number; sway: number; c: number };
+  type Petal = {
+    x: number;
+    y: number;
+    s: number;
+    rot: number;
+    vr: number;
+    vy: number;
+    ph: number;
+    sway: number;
+    c: number;
+  };
   let petals: Petal[] = [];
   const mkPetal = (top: boolean): Petal => ({
     x: rng() * 1.3 - 0.15,
@@ -349,10 +457,17 @@ export const sakura: WallpaperFactory = (seed) => {
       W = w;
       H = h;
       u = Math.min(w, h * 1.6) / 100;
-      petals = Array.from({ length: Math.round((w * h) / 14000) + 24 }, () => mkPetal(false));
+      petals = Array.from({ length: Math.round((w * h) / 14000) + 24 }, () =>
+        mkPetal(false)
+      );
       [scene] = offscreen(w, h);
       const g = scene.getContext('2d')!;
-      g.fillStyle = linear(g, 0, 0, 0, h, [[0, '#2f1a52'], [0.45, '#b45a9c'], [0.75, '#f6a6b8'], [1, '#ffd8c9']]);
+      g.fillStyle = linear(g, 0, 0, 0, h, [
+        [0, '#2f1a52'],
+        [0.45, '#b45a9c'],
+        [0.75, '#f6a6b8'],
+        [1, '#ffd8c9'],
+      ]);
       g.fillRect(0, 0, w, h);
       // Moon/sun
       glow(g, w * 0.72, h * 0.26, 18 * u, '255,235,240', 0.5);
@@ -361,11 +476,18 @@ export const sakura: WallpaperFactory = (seed) => {
       g.arc(w * 0.72, h * 0.26, 5.5 * u, 0, 6.2832);
       g.fill();
       // Mountains in mist.
-      const mt = (base: number, amp: number, col: string, rough: number, off: number) => {
+      const mt = (
+        base: number,
+        amp: number,
+        col: string,
+        rough: number,
+        off: number
+      ) => {
         g.fillStyle = col;
         g.beginPath();
         g.moveTo(0, h);
-        for (let x = 0; x <= w; x += 6) g.lineTo(x, base + noise1(x / (w * rough) + off, seed) * amp);
+        for (let x = 0; x <= w; x += 6)
+          g.lineTo(x, base + noise1(x / (w * rough) + off, seed) * amp);
         g.lineTo(w, h);
         g.fill();
       };
@@ -374,7 +496,14 @@ export const sakura: WallpaperFactory = (seed) => {
       mt(h * 0.84, h * 0.05, 'rgba(60,32,80,0.9)', 0.18, 9);
       // Branches + blossoms from the top corners.
       const r2 = createRng(seed + 3);
-      const branch = (x: number, y: number, ang: number, len: number, wd: number, depth: number) => {
+      const branch = (
+        x: number,
+        y: number,
+        ang: number,
+        len: number,
+        wd: number,
+        depth: number
+      ) => {
         if (depth === 0 || len < 4) {
           // blossom cluster
           for (let i = 0; i < 4; i++) {
@@ -393,11 +522,23 @@ export const sakura: WallpaperFactory = (seed) => {
         g.lineCap = 'round';
         g.beginPath();
         g.moveTo(x, y);
-        g.quadraticCurveTo((x + nx) / 2 + (r2() - 0.5) * len * 0.3, (y + ny) / 2 + (r2() - 0.5) * len * 0.3, nx, ny);
+        g.quadraticCurveTo(
+          (x + nx) / 2 + (r2() - 0.5) * len * 0.3,
+          (y + ny) / 2 + (r2() - 0.5) * len * 0.3,
+          nx,
+          ny
+        );
         g.stroke();
         const forks = 2 + (r2() > 0.8 ? 1 : 0);
         for (let i = 0; i < forks; i++) {
-          branch(nx, ny, ang + (r2() - 0.5) * 1.2, len * (0.62 + r2() * 0.15), wd * 0.66, depth - 1);
+          branch(
+            nx,
+            ny,
+            ang + (r2() - 0.5) * 1.2,
+            len * (0.62 + r2() * 0.15),
+            wd * 0.66,
+            depth - 1
+          );
         }
       };
       branch(-2 * u, h * 0.1, 0.25, 26 * u, 2.4 * u, 6);
@@ -407,10 +548,14 @@ export const sakura: WallpaperFactory = (seed) => {
     draw(ctx: Ctx, f) {
       const { t, dt } = f;
       ctx.drawImage(scene, 0, 0);
-      const wind = Math.sin(t * 0.25) * 0.03 + 0.03;
+      // Wind gusts with the treble; petals fall a bit faster when it is loud.
+      const wind = Math.sin(t * 0.25) * 0.03 + 0.03 + f.audio.treble * 0.14;
       for (const p of petals) {
-        p.y += p.vy * dt * (1 + f.energy * 0.6);
-        p.x += (wind + Math.sin(t * 0.9 + p.ph) * p.sway) * dt;
+        p.y += p.vy * dt * (1 + f.energy * 0.6 + f.audio.level * 0.3);
+        p.x +=
+          (wind +
+            Math.sin(t * 0.9 + p.ph) * p.sway * (1 + f.audio.treble * 1.4)) *
+          dt;
         p.rot += p.vr * dt;
         if (p.y > 1.06 || p.x > 1.2) Object.assign(p, mkPetal(true));
         const x = p.x * W;
@@ -431,7 +576,15 @@ export const sakura: WallpaperFactory = (seed) => {
       }
       // Soft light haze.
       ctx.globalCompositeOperation = 'lighter';
-      glow(ctx, W * 0.72, H * 0.26, Math.max(W, H) * 0.5, '255,180,200', 0.12 + f.energy * 0.04, 0.2);
+      glow(
+        ctx,
+        W * 0.72,
+        H * 0.26,
+        Math.max(W, H) * 0.5,
+        '255,180,200',
+        0.12 + f.energy * 0.04 + f.audio.level * 0.05,
+        0.2
+      );
       ctx.globalCompositeOperation = 'source-over';
     },
   };
@@ -447,7 +600,11 @@ export const neonCity: WallpaperFactory = (seed) => {
   let H = 1;
   let u = 1;
   let sky: HTMLCanvasElement = offscreen(1, 1)[0];
-  const stars = Array.from({ length: 90 }, () => ({ x: rng(), y: rng() * 0.45, p: rng() * 6.28 }));
+  const stars = Array.from({ length: 90 }, () => ({
+    x: rng(),
+    y: rng() * 0.45,
+    p: rng() * 6.28,
+  }));
   let hz = 0;
   const buildings: { x: number; w: number; h: number; win: number[] }[] = [];
 
@@ -459,7 +616,11 @@ export const neonCity: WallpaperFactory = (seed) => {
       hz = h * 0.6;
       [sky] = offscreen(w, h);
       const g = sky.getContext('2d')!;
-      g.fillStyle = linear(g, 0, 0, 0, hz, [[0, '#0d0221'], [0.55, '#3a0a66'], [1, '#c2185b']]);
+      g.fillStyle = linear(g, 0, 0, 0, hz, [
+        [0, '#0d0221'],
+        [0.55, '#3a0a66'],
+        [1, '#c2185b'],
+      ]);
       g.fillRect(0, 0, w, hz);
       g.fillStyle = '#0a0118';
       g.fillRect(0, hz, w, h - hz);
@@ -469,7 +630,12 @@ export const neonCity: WallpaperFactory = (seed) => {
       while (x < w) {
         const bw = (3 + r2() * 7) * u;
         const bh = (5 + r2() ** 2 * 22) * u;
-        buildings.push({ x, w: bw, h: bh, win: Array.from({ length: 12 }, () => r2()) });
+        buildings.push({
+          x,
+          w: bw,
+          h: bh,
+          win: Array.from({ length: 12 }, () => r2()),
+        });
         x += bw + r2() * 1.5 * u;
       }
     },
@@ -480,13 +646,27 @@ export const neonCity: WallpaperFactory = (seed) => {
         ctx.fillStyle = `rgba(255,255,255,${0.25 + 0.5 * Math.abs(Math.sin(t + s.p))})`;
         ctx.fillRect(s.x * W, s.y * H, u * 0.3, u * 0.3);
       }
-      const pulse = 1 + f.energy * 0.06;
+      const au = f.audio;
+      const pulse = 1 + f.energy * 0.06 + au.level * 0.05;
+      // Neon signs flicker on the beat (smooth noise, small amplitude; none with reduced motion).
+      const flick =
+        f.motion >= 1
+          ? 1 - 0.2 * Math.max(0, f.energy - 0.35) * Math.abs(noise1(t * 13, 4))
+          : 1;
       const sunX = W / 2;
       const sunR = 17 * u * pulse;
       const sunY = hz - sunR * 0.55;
 
       ctx.globalCompositeOperation = 'lighter';
-      glow(ctx, sunX, sunY, sunR * 2.4, '255,60,150', 0.4 + f.energy * 0.12, 0.25);
+      glow(
+        ctx,
+        sunX,
+        sunY,
+        sunR * 2.4,
+        '255,60,150',
+        0.4 + f.energy * 0.12 + au.bass * 0.18,
+        0.25
+      );
       ctx.globalCompositeOperation = 'source-over';
       // Striped sun.
       ctx.save();
@@ -496,26 +676,35 @@ export const neonCity: WallpaperFactory = (seed) => {
       ctx.beginPath();
       ctx.arc(sunX, sunY, sunR, 0, 6.2832);
       ctx.clip();
-      ctx.fillStyle = linear(ctx, 0, sunY - sunR, 0, sunY + sunR, [[0, '#ffe66d'], [0.5, '#ff7a59'], [1, '#ff2d95']]);
+      ctx.fillStyle = linear(ctx, 0, sunY - sunR, 0, sunY + sunR, [
+        [0, '#ffe66d'],
+        [0.5, '#ff7a59'],
+        [1, '#ff2d95'],
+      ]);
       ctx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
       ctx.fillStyle = '#3a0a66';
       for (let i = 0; i < 7; i++) {
-        const y = sunY + sunR * 0.05 + i * sunR * 0.15 + wrap(t * 0.2, 1) * sunR * 0.15;
+        const y =
+          sunY + sunR * 0.05 + i * sunR * 0.15 + wrap(t * 0.2, 1) * sunR * 0.15;
         ctx.fillRect(sunX - sunR, y, sunR * 2, sunR * (0.01 + i * 0.012));
       }
       ctx.restore();
 
       // Skyline.
-      for (const b of buildings) {
+      for (let bi = 0; bi < buildings.length; bi++) {
+        const b = buildings[bi];
         ctx.fillStyle = '#12052b';
         ctx.fillRect(b.x, hz - b.h, b.w, b.h);
-        ctx.fillStyle = `rgba(34,211,238,${0.35})`;
+        ctx.fillStyle = `rgba(34,211,238,${Math.min(1, (0.35 + 0.45 * f.energy * (bi % 3 === 0 ? 1 : 0.5)) * flick)})`;
         ctx.fillRect(b.x, hz - b.h, b.w, Math.max(1, u * 0.18));
         const cols = Math.max(1, Math.floor(b.w / (1.6 * u)));
         for (let i = 0; i < b.win.length; i++) {
-          const on = b.win[i] > 0.55 && Math.sin(t * 0.5 + i + b.x) > -0.7;
+          const on =
+            (b.win[i] > 0.55 && Math.sin(t * 0.5 + i + b.x) > -0.7) ||
+            (f.motion >= 1 && f.energy > 0.4 && (f.beat + i + bi) % 7 === 0);
           if (!on) continue;
-          ctx.fillStyle = b.win[i] > 0.85 ? 'rgba(255,45,149,0.8)' : 'rgba(255,220,130,0.75)';
+          ctx.fillStyle =
+            b.win[i] > 0.85 ? 'rgba(255,45,149,0.8)' : 'rgba(255,220,130,0.75)';
           const cx = b.x + ((i % cols) + 0.3) * (b.w / cols);
           const cy = hz - b.h + (Math.floor(i / cols) + 0.8) * 2.4 * u;
           if (cy < hz - u) ctx.fillRect(cx, cy, 0.7 * u, 1 * u);
@@ -527,7 +716,7 @@ export const neonCity: WallpaperFactory = (seed) => {
       ctx.beginPath();
       ctx.rect(0, hz, W, H - hz);
       ctx.clip();
-      const grid = 0.5 + f.energy * 0.45;
+      const grid = Math.min(1, (0.45 + f.energy * 0.4 + au.bass * 0.2) * flick);
       ctx.lineWidth = Math.max(1, u * 0.22);
       ctx.strokeStyle = `rgba(255,45,149,${grid})`;
       ctx.shadowColor = 'rgba(255,45,149,0.9)';

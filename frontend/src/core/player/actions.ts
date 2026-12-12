@@ -55,7 +55,7 @@ function advance() {
   }
 }
 
-/** Wired to the YouTube player's onEnd. */
+/** Wired to the player's end event. */
 export function handleEnded() {
   if (room().loopMode === 'one' && playerRef.current) {
     playerRef.current.seekTo(0, true);
@@ -63,6 +63,11 @@ export function handleEnded() {
   } else {
     advance();
   }
+}
+
+/** Skips a track that failed to load (caller checks permission). Goes to the next track or pauses at the end. */
+export function skipFailedTrack() {
+  advance();
 }
 
 export function togglePlay() {

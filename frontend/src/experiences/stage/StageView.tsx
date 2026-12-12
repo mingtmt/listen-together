@@ -1,15 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Maximize2, Minimize2, SlidersHorizontal, Sparkles, X } from 'lucide-react';
-import { useAuth, usePlayerControls, useRoomExperience } from '@/core/hooks';
+import {
+  Camera,
+  Maximize2,
+  Minimize2,
+  SlidersHorizontal,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  useAuth,
+  usePlayerControls,
+  useRoomExperience,
+  useSpectrum,
+} from '@/core/hooks';
 import type { StageViewProps } from '../types';
 import ExperienceStyles from '../shared/ExperienceStyles';
 import { resolvePalette } from '../shared/color';
+import { isLowPower, useDocumentVisible, useInView } from '../shared/hooks';
 import {
-  isLowPower,
-  useDocumentVisible,
-  useInView,
-} from '../shared/hooks';
-import { StageScene, webglAvailable, type CameraMode } from './StageScene';
+  StageScene,
+  stageBins,
+  webglAvailable,
+  type CameraMode,
+} from './StageScene';
 import { initials } from './textures';
 
 /** CSS-only stage used when WebGL is unavailable (or crashed). */
@@ -42,8 +55,13 @@ function StageFallback({
             style={{ boxShadow: `0 0 60px ${accent}88` }}
           />
         )}
-        <p className='text-lg font-bold text-white sm:text-2xl'>{title || 'Sân khấu'}</p>
-        <p className='text-sm text-white/60'>{artist || 'Trình duyệt không hỗ trợ WebGL, đang dùng chế độ đơn giản.'}</p>
+        <p className='text-lg font-bold text-white sm:text-2xl'>
+          {title || 'Sân khấu'}
+        </p>
+        <p className='text-sm text-white/60'>
+          {artist ||
+            'Trình duyệt không hỗ trợ WebGL, đang dùng chế độ đơn giản.'}
+        </p>
       </div>
       <div className='flex flex-wrap justify-center gap-2 px-4'>
         {names.slice(0, 10).map((n, i) => (
@@ -66,8 +84,9 @@ function StageFallback({
 
 /**
  * "Sân khấu": a WebGL concert stage (three.js) – LED wall with the current
- * track, truss with sweeping beams and lasers, haze, a crowd of avatars that
- * jump on the (simulated) beat and a camera that orbits and cuts on downbeats.
+ * track and a live spectrum, LED columns, truss with sweeping beams and lasers,
+ * haze, a crowd of avatars that jump with the bass and a camera that orbits and
+ * cuts on downbeats. Everything reacts to the real audio spectrum.
  */
 export default function StageView({
   accent = '#6366f1',
@@ -87,6 +106,11 @@ export default function StageView({
   const visible = useDocumentVisible();
   const inView = useInView(boxRef);
   const pal = useMemo(() => resolvePalette(accent, palette), [accent, palette]);
+  // Real spectrum (read inside the scene's own render loop, no React state per frame).
+  const spectrum = useSpectrum({
+    bins: stageBins(isLowPower()),
+    smoothing: 0.5,
+  });
 
   const trackId = nowPlaying?.id ?? '';
   const trackTitle = nowPlaying?.title ?? '';
@@ -98,8 +122,10 @@ export default function StageView({
 
   // Keep the latest props reachable from the one-time scene creation.
   const initRef = useRef({ pal, stage, camMode });
+  const spectrumRef = useRef(spectrum.getSpectrumFrame);
   useEffect(() => {
     initRef.current = { pal, stage, camMode };
+    spectrumRef.current = spectrum.getSpectrumFrame;
   });
 
   /* Scene lifetime */
@@ -118,12 +144,16 @@ export default function StageView({
     sceneRef.current = scene;
     scene.setIntensity(initRef.current.stage.fxIntensity);
     scene.setCameraMode(initRef.current.camMode);
+    scene.setSpectrum(spectrumRef.current);
     return () => {
       scene.dispose();
       sceneRef.current = null;
     };
   }, [failed]);
 
+  useEffect(() => {
+    sceneRef.current?.setSpectrum(spectrum.getSpectrumFrame);
+  }, [spectrum, failed]);
   useEffect(() => {
     sceneRef.current?.setPalette(pal);
   }, [pal, failed]);
@@ -142,7 +172,14 @@ export default function StageView({
   useEffect(() => {
     sceneRef.current?.setTrack(
       trackId
-        ? { id: trackId, title: trackTitle, artist: trackArtist, thumbnail: trackThumb, index: currentIdx, total }
+        ? {
+            id: trackId,
+            title: trackTitle,
+            artist: trackArtist,
+            thumbnail: trackThumb,
+            index: currentIdx,
+            total,
+          }
         : null
     );
   }, [trackId, trackTitle, trackArtist, trackThumb, currentIdx, total, failed]);
@@ -151,7 +188,8 @@ export default function StageView({
   }, [visible, inView, failed]);
 
   useEffect(() => {
-    const onChange = () => setFullscreen(document.fullscreenElement === boxRef.current);
+    const onChange = () =>
+      setFullscreen(document.fullscreenElement === boxRef.current);
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
   }, []);
@@ -198,7 +236,11 @@ export default function StageView({
             aria-label={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
             className='grid size-9 place-items-center rounded-full border border-white/15 bg-black/50 text-white/85 backdrop-blur-md hover:bg-black/70'
           >
-            {fullscreen ? <Minimize2 className='size-4' /> : <Maximize2 className='size-4' />}
+            {fullscreen ? (
+              <Minimize2 className='size-4' />
+            ) : (
+              <Maximize2 className='size-4' />
+            )}
           </button>
           <button
             type='button'
@@ -207,7 +249,11 @@ export default function StageView({
             aria-label='Điều khiển sân khấu'
             className='grid size-9 place-items-center rounded-full border border-white/15 bg-black/50 text-white/85 backdrop-blur-md hover:bg-black/70'
           >
-            {panel ? <X className='size-4' /> : <SlidersHorizontal className='size-4' />}
+            {panel ? (
+              <X className='size-4' />
+            ) : (
+              <SlidersHorizontal className='size-4' />
+            )}
           </button>
         </div>
         {panel && (
@@ -227,7 +273,9 @@ export default function StageView({
                 max={1}
                 step={0.01}
                 value={stage.fxIntensity}
-                onChange={(e) => setStage({ fxIntensity: Number(e.target.value) })}
+                onChange={(e) =>
+                  setStage({ fxIntensity: Number(e.target.value) })
+                }
                 className='xp-range w-full'
                 style={{
                   background: `linear-gradient(to right, ${accent} ${pct}%, rgba(255,255,255,.2) ${pct}%)`,
@@ -252,14 +300,20 @@ export default function StageView({
                     onClick={() => setCamMode(id)}
                     aria-pressed={camMode === id}
                     className='rounded-lg py-1.5 font-medium transition-colors'
-                    style={camMode === id ? { background: accent, color: '#fff' } : { color: 'rgba(255,255,255,.7)' }}
+                    style={
+                      camMode === id
+                        ? { background: accent, color: '#fff' }
+                        : { color: 'rgba(255,255,255,.7)' }
+                    }
                   >
                     {label}
                   </button>
                 ))}
               </div>
               {camMode === 'fixed' && (
-                <p className='mt-1.5 text-[11px] text-white/55'>Kéo trên sân khấu để xoay góc nhìn.</p>
+                <p className='mt-1.5 text-[11px] text-white/55'>
+                  Kéo trên sân khấu để xoay góc nhìn.
+                </p>
               )}
             </div>
           </section>

@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { Heart, Power } from 'lucide-react';
 import { useAuth } from '@/core/hooks';
 import { cx } from '../lib';
-import { EqBars } from './Meters';
 import { NAV, isNavActive } from './nav';
+import Spectrum from './Spectrum';
 import Window from './Window';
 
 function Clock() {
@@ -118,7 +118,7 @@ export default function Taskbar() {
           })}
         </nav>
         <div className='h-tray'>
-          <EqBars count={7} className='h-eq--tray' />
+          <Spectrum variant='tray' className='h-tray-spec' />
           <span className='h-tray-user'>{user?.name}</span>
           <Clock />
         </div>

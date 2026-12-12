@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { usePlayerControls, useRoomExperience } from '@/core/hooks';
+import {
+  usePlayerControls,
+  useRoomExperience,
+  useSpectrum,
+} from '@/core/hooks';
 import { getBeatSnapshot, subscribeFrame } from '@/core/beat/beatClock';
 import type { ExperienceProps } from '../types';
 import ExperienceStyles from '../shared/ExperienceStyles';
-import { parseColor, rgba } from '../shared/color';
+import { parseColor } from '../shared/color';
 import {
   isLowPower,
   useDocumentVisible,
@@ -13,11 +17,13 @@ import {
 import { hashString } from '../shared/seed';
 import ChillPanel from './ChillPanel';
 import { DEFAULT_WALLPAPER_ID, WALLPAPERS } from './catalogue';
-import { noise1 } from './draw';
+import { SpectrumOverlay, RingViz } from './ChillViz';
 import { SfxEngine } from './sfx';
+import { useChillViz } from './vizStore';
 import { WALLPAPER_FACTORIES } from './wallpapers';
+import type { WallpaperAudio } from './draw';
+import type { RGB } from '../shared/color';
 
-const BARS = 56;
 const DATE_FMT = new Intl.DateTimeFormat('vi-VN', {
   weekday: 'long',
   day: 'numeric',
@@ -36,7 +42,9 @@ function Clock() {
     <div className='text-right drop-shadow-[0_2px_8px_rgba(0,0,0,.6)]'>
       <div className='text-3xl font-light tabular-nums leading-none tracking-wide sm:text-5xl'>
         {hh}
-        <span className={now.getSeconds() % 2 ? 'opacity-30' : 'opacity-100'}>:</span>
+        <span className={now.getSeconds() % 2 ? 'opacity-30' : 'opacity-100'}>
+          :
+        </span>
         {mm}
       </div>
       <div className='mt-1 text-[11px] capitalize text-white/70 sm:text-xs'>
@@ -46,29 +54,45 @@ function Clock() {
   );
 }
 
-function NowPlayingCard({ accent }: { accent: string }) {
+function NowPlayingCard({
+  accent,
+  ring,
+  active,
+  rgb,
+}: {
+  accent: string;
+  /** Show the spectrum ring around the disc. */
+  ring: boolean;
+  active: boolean;
+  rgb: RGB;
+}) {
   const { nowPlaying, isPlaying, progress } = usePlayerControls();
   return (
     <div
-      className='pointer-events-auto flex w-full max-w-[min(20rem,calc(100%-8.5rem))] items-center gap-3 rounded-2xl border border-white/15 bg-black/45 p-2.5 pr-4 text-white shadow-xl backdrop-blur-md sm:max-w-sm'
+      className={`pointer-events-auto flex w-full max-w-[min(20rem,calc(100%-8.5rem))] items-center rounded-2xl border border-white/15 bg-black/45 pr-4 text-white shadow-xl backdrop-blur-md transition-[padding,gap] sm:max-w-sm ${
+        ring ? 'gap-5 py-[1.4rem] pl-[1.6rem]' : 'gap-3 p-2.5'
+      }`}
       style={{ animation: 'xp-rise .4s ease-out' }}
     >
-      <div
-        className='xp-spin relative size-12 shrink-0 overflow-hidden rounded-full border border-white/20 bg-white/10 sm:size-14'
-        style={{
-          animation: nowPlaying ? 'xp-spin 14s linear infinite' : undefined,
-          animationPlayState: isPlaying ? 'running' : 'paused',
-        }}
-      >
-        {nowPlaying && (
-          <img
-            src={nowPlaying.thumbnail}
-            alt=''
-            draggable={false}
-            className='size-full object-cover'
-          />
-        )}
-        <span className='absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/80 ring-2 ring-white/30' />
+      <div className='relative size-12 shrink-0 sm:size-14'>
+        {ring && <RingViz rgb={rgb} active={active} />}
+        <div
+          className='xp-spin relative size-full overflow-hidden rounded-full border border-white/20 bg-white/10'
+          style={{
+            animation: nowPlaying ? 'xp-spin 14s linear infinite' : undefined,
+            animationPlayState: isPlaying ? 'running' : 'paused',
+          }}
+        >
+          {nowPlaying && (
+            <img
+              src={nowPlaying.thumbnail}
+              alt=''
+              draggable={false}
+              className='size-full object-cover'
+            />
+          )}
+          <span className='absolute left-1/2 top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/80 ring-2 ring-white/30' />
+        </div>
       </div>
       <div className='min-w-0 flex-1'>
         <p className='text-[10px] font-semibold uppercase tracking-[.18em] text-white/55'>
@@ -78,12 +102,18 @@ function NowPlayingCard({ accent }: { accent: string }) {
           {nowPlaying?.title ?? 'Chưa có bài hát nào'}
         </p>
         <p className='truncate text-xs text-white/60'>
-          {nowPlaying ? nowPlaying.artist || 'Listen Together' : 'Thêm nhạc để bắt đầu phiên chill'}
+          {nowPlaying
+            ? nowPlaying.artist || 'Listen Together'
+            : 'Thêm nhạc để bắt đầu phiên chill'}
         </p>
         <div className='mt-1.5 h-0.5 overflow-hidden rounded-full bg-white/15'>
           <div
             className='h-full rounded-full'
-            style={{ width: `${progress}%`, background: accent, transition: 'width .3s linear' }}
+            style={{
+              width: `${progress}%`,
+              background: accent,
+              transition: 'width .3s linear',
+            }}
           />
         </div>
       </div>
@@ -98,7 +128,9 @@ export default function ChillView({
 }: ExperienceProps) {
   const { chill, setChill, setChillSfx } = useRoomExperience();
   const wallpaper = useMemo(
-    () => WALLPAPERS.find((w) => w.id === chill.wallpaperId) ?? WALLPAPERS.find((w) => w.id === DEFAULT_WALLPAPER_ID)!,
+    () =>
+      WALLPAPERS.find((w) => w.id === chill.wallpaperId) ??
+      WALLPAPERS.find((w) => w.id === DEFAULT_WALLPAPER_ID)!,
     [chill.wallpaperId]
   );
 
@@ -108,7 +140,14 @@ export default function ChillView({
   const engineRef = useRef<SfxEngine | null>(null);
   const sfxRef = useRef(chill.sfx);
   const [panelOpen, setPanelOpen] = useState(false);
-  const [tab, setTab] = useState<'wallpaper' | 'sound'>('wallpaper');
+  const [tab, setTab] = useState<'wallpaper' | 'sound' | 'viz'>('wallpaper');
+  const vizStyle = useChillViz((s) => s.style);
+  const setVizStyle = useChillViz((s) => s.setStyle);
+  const reactive = useChillViz((s) => s.reactive);
+  const setReactive = useChillViz((s) => s.setReactive);
+  const reactiveRef = useRef(reactive);
+  // Wallpaper reactions read the real spectrum inside their own frame loop.
+  const spectrum = useSpectrum({ bins: 16, smoothing: 0.5 });
   const [audioOn, setAudioOn] = useState(false);
   const [muted, setMuted] = useState(false);
 
@@ -118,6 +157,14 @@ export default function ChillView({
   const active = visible && inView;
   const accentRgb = useMemo(() => parseColor(accent, [56, 189, 248]), [accent]);
   const tint = palette?.[0] ?? accent;
+  const vizRgb = useMemo(
+    () => parseColor(palette?.[0] ?? accent, accentRgb),
+    [palette, accent, accentRgb]
+  );
+
+  useEffect(() => {
+    reactiveRef.current = reactive;
+  }, [reactive]);
 
   /* ---------------- wallpaper render loop ---------------- */
   useEffect(() => {
@@ -129,8 +176,18 @@ export default function ChillView({
 
     const low = isLowPower();
     const runtime = factory(hashString(wallpaper.id));
-    const bars = new Float32Array(BARS);
     const motion = reduced ? 0.4 : 1;
+    // Smoothed audio mood handed to the wallpaper (reduced motion: halved).
+    const audio: WallpaperAudio = {
+      level: 0,
+      bass: 0,
+      mid: 0,
+      treble: 0,
+      bins: new Float32Array(16),
+    };
+    const amt = reduced ? 0.5 : 1;
+    const follow = (cur: number, target: number) =>
+      cur + (target - cur) * (target > cur ? 0.5 : 0.1);
     let W = 0;
     let H = 0;
     let t = 5;
@@ -143,20 +200,25 @@ export default function ChillView({
       const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)) * motion;
       last = now;
       t += dt;
-      const energy = snap.playing ? snap.energy : 0;
-      runtime.draw(ctx, { t, dt, energy, beat: snap.beat, playing: snap.playing, motion });
-
-      // Subtle bottom visualizer (BPM-driven, so it is a stylised spectrum).
-      const bw = W / BARS;
-      ctx.fillStyle = rgba(accentRgb, 0.26);
-      for (let i = 0; i < BARS; i++) {
-        const env = 1 - (i / BARS) * 0.65;
-        const live = 0.15 + 0.85 * Math.abs(noise1(t * 2.4 + i * 0.63, 1));
-        const target = snap.playing ? live * env * (0.18 + 0.82 * energy) : 0.02;
-        bars[i] += (target - bars[i]) * (target > bars[i] ? 0.45 : 0.12);
-        const h = bars[i] * H * 0.1 + 1;
-        ctx.fillRect(i * bw + bw * 0.2, H - h, bw * 0.6, h);
+      const react = reactiveRef.current && snap.playing;
+      const energy = react ? snap.energy : 0;
+      const fr = react ? spectrum.getSpectrumFrame() : null;
+      audio.level = follow(audio.level, fr ? fr.level * amt : 0);
+      audio.bass = follow(audio.bass, fr ? fr.bass * amt : 0);
+      audio.mid = follow(audio.mid, fr ? fr.mid * amt : 0);
+      audio.treble = follow(audio.treble, fr ? fr.treble * amt : 0);
+      for (let i = 0; i < audio.bins.length; i++) {
+        audio.bins[i] = follow(audio.bins[i], fr ? fr.bins[i] : 0);
       }
+      runtime.draw(ctx, {
+        t,
+        dt,
+        energy,
+        beat: snap.beat,
+        playing: snap.playing,
+        motion,
+        audio,
+      });
 
       // Thunder flash (SFX) – gentle, skipped for reduced motion.
       const fl = flashRef.current;
@@ -204,7 +266,7 @@ export default function ChillView({
       unsub?.();
       ro.disconnect();
     };
-  }, [wallpaper.id, active, reduced, accentRgb]);
+  }, [wallpaper.id, active, reduced, spectrum]);
 
   /* ---------------- ambient sound engine ---------------- */
   useEffect(() => {
@@ -234,7 +296,9 @@ export default function ChillView({
     if (!hasSfx || audioOn) return;
     const unlock = () => void engineRef.current?.unlock();
     const events = ['pointerdown', 'keydown', 'touchend'] as const;
-    events.forEach((e) => window.addEventListener(e, unlock, { once: true, passive: true }));
+    events.forEach((e) =>
+      window.addEventListener(e, unlock, { once: true, passive: true })
+    );
     return () => events.forEach((e) => window.removeEventListener(e, unlock));
   }, [hasSfx, audioOn]);
 
@@ -284,6 +348,9 @@ export default function ChillView({
         aria-hidden
         className='pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/35'
       />
+      {(vizStyle === 'bars' || vizStyle === 'wave') && (
+        <SpectrumOverlay style={vizStyle} rgb={vizRgb} active={active} />
+      )}
 
       {/* Top bar */}
       <div className='pointer-events-none absolute inset-x-3 top-3 z-10 flex items-start justify-between gap-3 sm:inset-x-5 sm:top-5'>
@@ -314,7 +381,12 @@ export default function ChillView({
       )}
 
       <div className='pointer-events-none absolute bottom-3 left-3 z-10 flex w-full sm:bottom-5 sm:left-5'>
-        <NowPlayingCard accent={accent} />
+        <NowPlayingCard
+          accent={accent}
+          ring={vizStyle === 'ring'}
+          active={active}
+          rgb={vizRgb}
+        />
       </div>
 
       <ChillPanel
@@ -323,6 +395,10 @@ export default function ChillView({
         onToggle={() => setPanelOpen((o) => !o)}
         tab={tab}
         onTab={setTab}
+        vizStyle={vizStyle}
+        onVizStyle={setVizStyle}
+        reactive={reactive}
+        onReactive={setReactive}
         wallpaperId={wallpaper.id}
         onWallpaper={(id) => setChill({ wallpaperId: id })}
         sfx={chill.sfx}

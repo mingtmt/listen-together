@@ -1,9 +1,16 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Check, Copy, Link2, Plus, Trash2, X } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  Link2,
+  Plus,
+  SlidersVertical,
+  Trash2,
+  X,
+} from 'lucide-react';
 import {
   trackTitle,
-  useBeat,
   useLibrary,
   usePlayerControls,
   usePlaylists,
@@ -11,6 +18,10 @@ import {
 } from '@/core/hooks';
 import { BeatFxLayer, ChillView, StageView } from '@/experiences';
 import type { RoomMode } from '@/types';
+import BpmControl from './BpmControl';
+import ConsoleDrawer from './ConsoleDrawer';
+import { NeedleNotice, TrackErratum } from './Notices';
+import Spectrum from './Spectrum';
 import Turntable from './Turntable';
 import { Glyph, Note, Sleeve } from './ui';
 import { ACCENT, PALETTE, pad2, sideOf } from './utils';
@@ -40,8 +51,10 @@ export default function Room() {
   const player = usePlayerControls();
   const { tracks } = useLibrary();
   const { playlists } = usePlaylists();
-  const beat = useBeat();
   const [loading, setLoading] = useState(false);
+  const [consoleOpen, setConsoleOpen] = useState(false);
+  const consoleBtn = useRef<HTMLButtonElement>(null);
+  const closeConsole = useCallback(() => setConsoleOpen(false), []);
   const [showFx, setShowFx] = useState(false);
   const { copied, copy } = useCopy();
   const np = player.nowPlaying;
@@ -97,9 +110,23 @@ export default function Room() {
               )}
               {copied === 'link' ? 'Đã chép link' : 'Sao chép link mời'}
             </button>
+            <button
+              ref={consoleBtn}
+              type='button'
+              className='vn-btn vn-btn--ghost vn-btn--sm vn-btn--console'
+              aria-haspopup='dialog'
+              aria-expanded={consoleOpen}
+              onClick={() => setConsoleOpen(true)}
+            >
+              <SlidersVertical size={14} strokeWidth={1.5} />
+              Console · EQ
+            </button>
           </span>
         </div>
       </header>
+
+      <NeedleNotice variant='inline' />
+      <TrackErratum className='vn-room__errata' />
 
       <div className='vn-modebar'>
         <div className='vn-modes' role='group' aria-label='Chế độ phòng'>
@@ -127,24 +154,7 @@ export default function Room() {
               />
               <span>Hiệu ứng beat</span>
             </label>
-            <label className='vn-bpm'>
-              <span className='vn-label'>BPM</span>
-              <input
-                type='number'
-                min={40}
-                max={240}
-                className='vn-input vn-input--num'
-                value={beat.bpm}
-                onChange={(e) => beat.setBpm(Number(e.target.value))}
-              />
-            </label>
-            <button
-              type='button'
-              className='vn-btn vn-btn--ghost vn-btn--sm'
-              onClick={beat.tapTempo}
-            >
-              Tap
-            </button>
+            <BpmControl />
           </div>
         )}
       </div>
@@ -157,6 +167,7 @@ export default function Room() {
                 ? 'Sân khấu · Live stage'
                 : 'Thư giãn · Late lounge'}
             </span>
+            <Spectrum variant='bars' bins={28} className='vn-frame__spec' />
           </div>
           <div className='vn-frame__stage'>
             <Suspense fallback={<Note>Đang tải...</Note>}>
@@ -179,8 +190,14 @@ export default function Room() {
         {room.mode === 'classic' && (
           <section className='vn-roomdeck' aria-label='Bàn xoay'>
             <div className='vn-roomdeck__rec'>
+              <Spectrum
+                variant='ring'
+                bins={36}
+                inner={0.72}
+                className='vn-roomdeck__ring'
+              />
               <Turntable
-                size='min(66vw, 340px)'
+                size='var(--rt)'
                 thumb={np?.thumbnail}
                 playing={player.isPlaying && !!np}
               />
@@ -207,6 +224,12 @@ export default function Room() {
                   xuống và lắng nghe.
                 </p>
               )}
+              <Spectrum
+                variant='curve'
+                bins={56}
+                scope
+                className='vn-roomdeck__scope'
+              />
             </div>
           </section>
         )}
@@ -319,6 +342,11 @@ export default function Room() {
           </ul>
         </section>
       )}
+      <ConsoleDrawer
+        open={consoleOpen}
+        onClose={closeConsole}
+        openerRef={consoleBtn}
+      />
     </div>
   );
 }

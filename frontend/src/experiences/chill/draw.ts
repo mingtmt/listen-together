@@ -3,6 +3,24 @@ import { clamp } from '../shared/seed';
 
 export type Ctx = CanvasRenderingContext2D;
 
+/** Live audio mood, 0..1 each (all zero when nothing plays or reactions are off). */
+export interface WallpaperAudio {
+  level: number;
+  bass: number;
+  mid: number;
+  treble: number;
+  /** 16 log-spaced bands (low -> high). */
+  bins: Float32Array;
+}
+
+export const SILENT_AUDIO: WallpaperAudio = {
+  level: 0,
+  bass: 0,
+  mid: 0,
+  treble: 0,
+  bins: new Float32Array(16),
+};
+
 export interface WallpaperFrame {
   /** Seconds since the wallpaper started (already scaled by motion). */
   t: number;
@@ -13,6 +31,8 @@ export interface WallpaperFrame {
   playing: boolean;
   /** 1 normally, <1 when the user prefers reduced motion. */
   motion: number;
+  /** Real spectrum summary (subtle reactions: rain, aurora, fire, wind, neon...). */
+  audio: WallpaperAudio;
 }
 
 export interface WallpaperRuntime {
@@ -74,7 +94,14 @@ export function noise1(x: number, seed = 0): number {
   return h(i) * (1 - u) + h(i + 1) * u;
 }
 
-export function roundRect(ctx: Ctx, x: number, y: number, w: number, h: number, r: number) {
+export function roundRect(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
   const rr = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + rr, y);
