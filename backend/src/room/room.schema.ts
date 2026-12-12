@@ -2,14 +2,14 @@ import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { Document } from 'mongoose';
 
 export class VideoItem {
-  @Prop({ required: true})
+  @Prop({ required: true })
   id!: string;
 
-  @Prop({ required: true})
+  @Prop({ required: true })
   title!: string;
 }
 
-@Schema({timestamps: true})
+@Schema({ timestamps: true })
 export class Room extends Document {
   @Prop({ required: true, unique: true, index: true })
   roomId!: string;

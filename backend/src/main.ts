@@ -6,7 +6,10 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
   // Room for the one-time localStorage import (a few thousand tracks).
   app.useBodyParser('json', { limit: '2mb' });
-  app.enableCors();
+  // The audio proxy streams byte ranges; the browser needs these headers.
+  app.enableCors({
+    exposedHeaders: ['Content-Range', 'Content-Length', 'Accept-Ranges'],
+  });
   await app.listen(process.env.PORT ?? 3000);
 }
 bootstrap();

@@ -57,6 +57,20 @@ $ pnpm run test:e2e
 $ pnpm run test:cov
 ```
 
+## Audio streaming (`/audio`)
+
+The backend proxies YouTube audio with CORS + HTTP Range support so the frontend can use an `<audio crossOrigin="anonymous">` element with the Web Audio API.
+
+- `GET /audio/:videoId` - audio stream (`206`/`200`, `Accept-Ranges: bytes`). `400` for an invalid id, `404` for an unavailable video, `502` if extraction fails.
+- `GET /audio/:videoId/info` - `{ videoId, title, duration, mimeType }`.
+
+Requirements and configuration:
+
+- The host must have the [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) CLI installed (and ideally `ffmpeg`); keep yt-dlp up to date, YouTube changes often.
+- `YTDLP_PATH` (optional) - path to the yt-dlp binary, default `yt-dlp` (from `PATH`).
+- `YTDLP_COOKIES` (optional) - path to a cookies file (Netscape format), passed as `--cookies <file>`.
+- YouTube may block datacenter/VPS IPs ("Sign in to confirm you're not a bot"); in that case provide cookies via `YTDLP_COOKIES` or run the backend from a residential IP.
+
 ## Deployment
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.

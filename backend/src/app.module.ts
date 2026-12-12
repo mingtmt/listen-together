@@ -5,6 +5,7 @@ import { RoomModule } from './room/room.module';
 import { AuthModule } from './auth/auth.module';
 import { UserDataModule } from './user-data/user-data.module';
 import { HealthController } from './health/health.controller';
+import { AudioModule } from './audio/audio.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { HealthController } from './health/health.controller';
     RoomModule,
     AuthModule,
     UserDataModule,
+    AudioModule,
   ],
   controllers: [HealthController],
 })

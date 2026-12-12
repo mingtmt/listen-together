@@ -17,7 +17,7 @@ interface VideoItem {
 
 @WebSocketGateway({
   cors: {
-    origin: '*', 
+    origin: '*',
     methods: ['GET', 'POST'],
   },
 })
@@ -54,7 +54,9 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('addVideo')
-  async handleAddVideo(@MessageBody() data: { roomId: string; video: VideoItem }) {
+  async handleAddVideo(
+    @MessageBody() data: { roomId: string; video: VideoItem },
+  ) {
     const { roomId, video } = data;
     const updatedRoom = await this.roomService.addVideo(roomId, video);
 
@@ -85,21 +87,23 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('play')
-  async handlePlay(
-    @MessageBody() data: {roomId: string, index: number},
-  ) {
+  async handlePlay(@MessageBody() data: { roomId: string; index: number }) {
     const { roomId, index } = data;
-    await this.roomService.updateRoomStatus(roomId, { currentIdx: index, isPlaying: true });
+    await this.roomService.updateRoomStatus(roomId, {
+      currentIdx: index,
+      isPlaying: true,
+    });
 
     this.server.to(roomId).emit('play');
   }
 
   @SubscribeMessage('pause')
-  async handlePause(
-    @MessageBody() data: {roomId: string, index: number},
-  ) {
+  async handlePause(@MessageBody() data: { roomId: string; index: number }) {
     const { roomId, index } = data;
-    await this.roomService.updateRoomStatus(roomId, { currentIdx: index, isPlaying: false });
+    await this.roomService.updateRoomStatus(roomId, {
+      currentIdx: index,
+      isPlaying: false,
+    });
 
     this.server.to(roomId).emit('pause');
   }
@@ -120,14 +124,21 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('removeVideo')
-  async handleRemoveVideo(@MessageBody() data: { roomId: string; index: number }) {
-    const updatedRoom = await this.roomService.removeVideo(data.roomId, data.index);
+  async handleRemoveVideo(
+    @MessageBody() data: { roomId: string; index: number },
+  ) {
+    const updatedRoom = await this.roomService.removeVideo(
+      data.roomId,
+      data.index,
+    );
 
     this.server.to(data.roomId).emit('roomUpdated', updatedRoom);
   }
 
   @SubscribeMessage('changeVideo')
-  async handleChangeVideo(@MessageBody() data: { roomId: string; index: number }) {
+  async handleChangeVideo(
+    @MessageBody() data: { roomId: string; index: number },
+  ) {
     const updatedRoom = await this.roomService.updateRoomStatus(data.roomId, {
       currentIdx: data.index,
       isPlaying: true,
@@ -137,10 +148,20 @@ export class RoomGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   @SubscribeMessage('updateRoomSettings')
-  async handleUpdateSettings(@MessageBody() data: { roomId: string, loopMode?: string, isShuffle?: boolean }) {
+  async handleUpdateSettings(
+    @MessageBody()
+    data: {
+      roomId: string;
+      loopMode?: string;
+      isShuffle?: boolean;
+    },
+  ) {
     const { roomId, ...settings } = data;
-  
-    const updatedRoom = await this.roomService.updateRoomStatus(roomId, settings);
+
+    const updatedRoom = await this.roomService.updateRoomStatus(
+      roomId,
+      settings,
+    );
 
     this.server.to(roomId).emit('roomUpdated', updatedRoom);
   }

@@ -14,8 +14,8 @@ export class RoomService {
     let isUnique = false;
 
     while (!isUnique) {
-      roomId = generateShortId(6)
-      
+      roomId = generateShortId(6);
+
       const existingRoom = await this.roomModel.findOne({ roomId }).exec();
       if (!existingRoom) isUnique = true;
     }
@@ -37,7 +37,7 @@ export class RoomService {
     if (!room) {
       throw new NotFoundException(`Room not found: ${roomId}`);
     }
-    
+
     return room;
   }
 
@@ -51,37 +51,40 @@ export class RoomService {
       { $push: { playlist: video } },
       { returnDocument: 'after' },
     );
-    
+
     if (!room) {
       throw new NotFoundException(`Room not found: ${roomId}`);
     }
-    
+
     return room;
   }
 
-  async updateRoomStatus(roomId: string, settings: Partial<Room>): Promise<Room> {
+  async updateRoomStatus(
+    roomId: string,
+    settings: Partial<Room>,
+  ): Promise<Room> {
     const room = await this.roomModel.findOneAndUpdate(
       { roomId },
       { $set: { ...settings } },
       { returnDocument: 'after' },
     );
-    
+
     if (!room) {
       throw new NotFoundException(`Room not found: ${roomId}`);
     }
-    
+
     return room;
   }
 
   async clearPlaylist(roomId: string): Promise<Room> {
     const room = await this.roomModel.findOneAndUpdate(
       { roomId },
-      { 
-        $set: { 
-          playlist: [], 
-          currentIdx: 0, 
-          isPlaying: false 
-        } 
+      {
+        $set: {
+          playlist: [],
+          currentIdx: 0,
+          isPlaying: false,
+        },
       },
       { returnDocument: 'after' },
     );
@@ -98,14 +101,13 @@ export class RoomService {
     if (!room) {
       throw new NotFoundException(`Room not found: ${roomId}`);
     }
-    
+
     room.playlist.splice(index, 1);
 
-  
     if (index < room.currentIdx) {
       room.currentIdx -= 1;
     } else if (index === room.currentIdx) {
-      room.isPlaying = false; 
+      room.isPlaying = false;
     }
 
     return room.save();
