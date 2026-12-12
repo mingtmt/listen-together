@@ -1,13 +1,22 @@
 import { useState } from 'react';
-import { Check, Info, LogOut, Palette, UserRound } from 'lucide-react';
+import {
+  Check,
+  Info,
+  LogOut,
+  Palette,
+  SlidersVertical,
+  UserRound,
+} from 'lucide-react';
 import { useAuth, useTheme } from '@/core/hooks';
+import EqPanel from '../parts/EqPanel';
 import { Btn, Confirm, Window } from '../parts/ui';
 import { cx } from '../parts/cx';
 
-type Section = 'appearance' | 'account' | 'about';
+type Section = 'appearance' | 'sound' | 'account' | 'about';
 
 const SECTIONS: { id: Section; label: string; icon: typeof Palette }[] = [
   { id: 'appearance', label: 'Giao diện', icon: Palette },
+  { id: 'sound', label: 'Âm thanh', icon: SlidersVertical },
   { id: 'account', label: 'Tài khoản', icon: UserRound },
   { id: 'about', label: 'Giới thiệu', icon: Info },
 ];
@@ -76,6 +85,16 @@ export default function Settings() {
                 </li>
               ))}
             </ul>
+          </>
+        )}
+
+        {section === 'sound' && (
+          <>
+            <p className='ss-muted ss-small ss-gap-b'>
+              Equalizer chỉ áp dụng trên máy của bạn, không ảnh hưởng người khác
+              trong phòng. Cài đặt được lưu lại cho lần sau.
+            </p>
+            <EqPanel />
           </>
         )}
 

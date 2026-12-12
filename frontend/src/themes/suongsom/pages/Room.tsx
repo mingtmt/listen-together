@@ -9,6 +9,7 @@ import {
   Minus,
   Mountain,
   Plus,
+  SlidersVertical,
   Sparkles,
   Tent,
   Trash2,
@@ -27,6 +28,7 @@ import {
 } from '@/core/hooks';
 import { BeatFxLayer, ChillView, StageView } from '@/experiences';
 import type { RoomMode } from '@/types';
+import EqPanel from '../parts/EqPanel';
 import { Btn, Card, Confirm, Empty, Ring, Spinner } from '../parts/ui';
 import { cx } from '../parts/cx';
 
@@ -132,6 +134,7 @@ export default function Room() {
   const beat = useBeat();
   const [copied, setCopied] = useState(false);
   const [fx, setFx] = useState(true);
+  const [eqOpen, setEqOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
 
   const copyInvite = async () => {
@@ -238,6 +241,15 @@ export default function Room() {
             </button>
           ))}
         </div>
+        <button
+          type='button'
+          className={cx('ss-chip', eqOpen && 'is-on')}
+          aria-pressed={eqOpen}
+          aria-controls='ss-room-eq'
+          onClick={() => setEqOpen((o) => !o)}
+        >
+          <SlidersVertical size={14} aria-hidden /> Equalizer
+        </button>
         {room.mode === 'stage' && (
           <div className='ss-bpm' role='group' aria-label='Nhịp'>
             <Btn
@@ -262,6 +274,17 @@ export default function Room() {
             </Btn>
             <button
               type='button'
+              className={cx('ss-chip', beat.bpmSource === 'auto' && 'is-on')}
+              aria-pressed={beat.bpmSource === 'auto'}
+              title='Tự đo nhịp từ âm thanh'
+              onClick={() =>
+                beat.setBpmSource(beat.bpmSource === 'auto' ? 'manual' : 'auto')
+              }
+            >
+              Tự động
+            </button>
+            <button
+              type='button'
               className={cx('ss-chip', fx && 'is-on')}
               aria-pressed={fx}
               onClick={() => setFx((f) => !f)}
@@ -271,6 +294,14 @@ export default function Room() {
           </div>
         )}
       </div>
+
+      {eqOpen && (
+        <div className='ss-roomeq' id='ss-room-eq'>
+          <Card>
+            <EqPanel compact />
+          </Card>
+        </div>
+      )}
 
       {room.mode !== 'classic' && (
         <div className='ss-stageframe'>

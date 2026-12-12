@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '@/core/hooks';
+import AudioNotices from '../parts/AudioNotices';
 import Visualizer from '../parts/Visualizer';
 import Wallpaper from '../parts/Wallpaper';
 import Dock from './Dock';
@@ -42,6 +43,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <QuickPanel open={panelOpen} onClose={() => setPanelOpen(false)} />
       </div>
       <Visualizer className='ss-viz--desk' />
+      <AudioNotices />
       <Dock onTogglePanel={toggle} panelOpen={panelOpen} />
     </div>
   );
