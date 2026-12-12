@@ -4,7 +4,7 @@ Web app where people join a room and listen to a shared YouTube playlist in sync
 Monorepo with three independent packages, each with its own `package.json` and lockfile:
 
 - `backend/`: NestJS 11 + Mongoose (MongoDB) + Socket.IO gateway.
-- `frontend/`: React 19 + Vite + TypeScript + Tailwind 4 + Zustand + TanStack Query + react-youtube + Three.js; switchable UI themes; deployed to Cloudflare Workers static assets via `wrangler.jsonc`.
+- `frontend/`: React 19 + Vite + TypeScript + Tailwind 4 + Zustand + TanStack Query + Web Audio (equalizer, spectrum) + Three.js; switchable UI themes; deployed to Cloudflare Workers static assets via `wrangler.jsonc`.
 - `keepalive/`: standalone Cloudflare Worker (`listen-together-keepalive`) with a `*/10 * * * *` cron trigger that pings `<BACKEND_URL>/health` to keep the Render free backend awake.
 
 ## Commands
@@ -30,17 +30,18 @@ Backend deploy: GitHub Actions workflow `.github/workflows/deploy-backend.yml` (
 
 ## Environment
 
-- `backend/.env`: `MONGODB_URI` (required), `PORT` (default 3000).
+- `backend/.env`: `MONGODB_URI` (required), `PORT` (default 3000), `YTDLP_PATH` (default `yt-dlp` on `PATH`), `YTDLP_COOKIES` (optional cookies file for YouTube bot checks). The backend needs the `yt-dlp` CLI; `deploy/backend.Dockerfile` installs the latest release.
 - `frontend/.env`: `VITE_BACKEND_URL` (default `http://localhost:3000`), used by both REST and Socket.IO. Set it to `/` to serve app and backend through one tunnel with `pnpm preview` (proxy in `vite.config.ts`, allows `*.trycloudflare.com`).
 - Never commit `.env` files.
 
 ## Architecture
 
 - REST (`backend/src/room/room.controller.ts`): `POST /rooms`, `GET /rooms`, `GET /rooms/:id`. The backend generates `roomId`.
+- Audio (`backend/src/audio/`): `GET /audio/:videoId` proxies the YouTube audio stream (resolved with yt-dlp, cached until the URL expires) with CORS and HTTP Range support; `GET /audio/:videoId/info` returns title and duration.
 - Realtime (`backend/src/room/room.gateway.ts`): one Socket.IO room per `roomId`. Room state (playlist, `currentIdx`, `isPlaying`, `loopMode`, `isShuffle`) is persisted in MongoDB via `RoomService` (`room.schema.ts`).
 - Playback time is not stored. On `requestSync` the server sends `applyRoomState` from the DB, then asks the first socket in the room (the "host") with `getSyncState`; the host answers `sendSyncState`, which is relayed as `applySyncState`.
 - Frontend layers (path alias `@` → `frontend/src`):
-  - `src/core/`: logic. `core/socket.ts` is the single Socket.IO connection; `core/player/` holds the one global `PlayerEngine` (hidden YouTube iframe mounted in `App.tsx`), socket listeners (`useRoomSocket.ts`) and emitting actions (`actions.ts`); `core/hooks/` is the API themes use (`useRoom`, `usePlayerControls`, `useAuth`, `useLibrary`, `usePlaylists`, `useTheme`, ...).
+  - `src/core/`: logic. `core/socket.ts` is the single Socket.IO connection; `core/player/` holds the one global `PlayerEngine` (one `<audio>` element + Web Audio graph from `core/audio/`, fed by the backend `/audio/:videoId` stream, mounted in `App.tsx`), socket listeners (`useRoomSocket.ts`) and emitting actions (`actions.ts`); `core/hooks/` is the API themes use (`useRoom`, `usePlayerControls`, `useAuth`, `useLibrary`, `usePlaylists`, `useTheme`, ...).
   - `src/stores/`: Zustand stores. `src/services/`: data access; auth, library and playlists live in localStorage only (async interfaces, meant to be swapped for REST later), rooms go through `src/api/` (axios) to the backend.
   - `src/themes/<id>/`: presentation only (`_basic`, `haru2000`, `soulquest`, `vinylnoir`). Read `src/themes/README.md` before touching a theme: no business logic, socket or storage access in themes; never mount a second player.
   - `src/experiences/`: lazy-loaded Room visuals (Three.js stage, chill view, beat FX); see `src/experiences/README.md`.

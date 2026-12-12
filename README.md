@@ -7,7 +7,7 @@ Also includes a personal library and playlists, switchable UI themes (`_basic`, 
 ## Stack
 
 - **Backend** (`backend/`): NestJS 11, MongoDB (Mongoose), Socket.IO
-- **Frontend** (`frontend/`): React 19, Vite, TypeScript, Tailwind CSS 4, Zustand, TanStack Query, react-youtube, Three.js
+- **Frontend** (`frontend/`): React 19, Vite, TypeScript, Tailwind CSS 4, Zustand, TanStack Query, Web Audio API, Three.js
 
 ## Getting started
 
