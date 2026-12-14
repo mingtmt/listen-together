@@ -7,7 +7,7 @@
     "crons": ["*/10 * * * *"]
   },
   "vars": {
-    "BACKEND_URL": "https://listen-together-m69p.onrender.com"
+    "BACKEND_URL": "https://listen-together-246d.onrender.com"
   },
   "observability": {
     "enabled": true
