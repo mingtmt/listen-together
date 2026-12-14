@@ -74,7 +74,7 @@ To share a local setup through one Cloudflare quick tunnel: run the backend on p
 
 ### Keep-alive Worker
 
-`keepalive/` is a standalone Cloudflare Worker (`listen-together-keepalive`) with a cron trigger (`*/10 * * * *`) that fetches `<BACKEND_URL>/health` so the Render free backend stays awake. Connect it to Cloudflare Workers Builds at the backend cutover (once `BACKEND_URL` points to the new Render service) with:
+`keepalive/` is a standalone Cloudflare Worker (`listen-together-keepalive`) with a cron trigger (`*/10 * * * *`) that fetches `<BACKEND_URL>/health` so the Render free backend stays awake. `BACKEND_URL` is a plain variable in `keepalive/wrangler.jsonc`; change it there if the Render service URL changes. Connect the Worker to Cloudflare Workers Builds with:
 
 - **Root directory**: `keepalive`
 - **Build command**: _(none)_
@@ -85,6 +85,8 @@ To share a local setup through one Cloudflare quick tunnel: run the backend on p
 To test locally inside `keepalive/`: run `pnpm typecheck`, then `npx wrangler dev --test-scheduled` and trigger the cron with `curl "http://localhost:8787/__scheduled?cron=*/10+*+*+*+*"`.
 
 ### Backend deploy (GitHub Actions)
+
+The backend runs on Render free as a Docker web service: branch `master`, Dockerfile path `deploy/backend.Dockerfile`, build context `backend`, health check path `/health`, environment variable `MONGODB_URI`.
 
 `.github/workflows/deploy-backend.yml` ("Deploy backend") deploys the backend to Render through the service's Deploy Hook, then polls the Render API until the deploy is `live` or has failed. The run turns green or red and its summary shows the deploy id, commit and duration. It runs on pushes to `master` that touch `backend/` or `deploy/backend.Dockerfile*`, and manually from **Actions → Deploy backend → Run workflow** by anyone with write access to this repository, without a Render account. Render always deploys the latest commit of `master`.
 

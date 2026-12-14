@@ -43,7 +43,7 @@ How to verify this repo on a Windows machine. No keys, passwords or real data he
 ## Smoke test on a deployed URL
 
 - It uses the real backend and database: prefix accounts, rooms and playlists with `qa-cf-` and list them in the report. Rooms and accounts have no delete endpoint, so reuse them.
-- The first login can hang for more than 100 s on a Render cold start. Wake the backend with `curl <backend>/rooms`, then reload and retry.
+- The keep-alive Worker keeps the Render backend awake. If the first request hangs, a deploy is probably still starting the container or the Worker's cron is not running: check `<backend>/health` and the Worker logs.
 - Check deep links in a browser, or with `curl -I -H "Sec-Fetch-Mode: navigate"`. Deployed Workers serve the SPA fallback only to navigation requests, so plain `curl -I` gets 404 there, while `wrangler dev` answers 200.
 - Sync check: use two browser sessions with two accounts (host and listener). Read `currentTime` and `paused` from the `video` element inside the `youtube.com/embed` frame, and compare `Date.now()` of both samples.
 - Seek by clicking a position on the "Tiến trình bài hát" slider.
